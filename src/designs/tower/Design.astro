@@ -1,0 +1,31 @@
+---
+import Flight from "../../components/Flight.astro";
+import beetle from "../../assets/models/beetle.glb?url";
+import beetleSkin from "../../assets/models/beetle.webp";
+import { apps, site, t } from "../../lib/apps";
+import { stork } from "../../lib/stork";
+import front from "./assets/front.webp";
+import ground from "./assets/ground.webp";
+import left from "./assets/left.webp";
+import right from "./assets/right.webp";
+import plan from "./windows.json";
+
+// Eleven windows, the largest ones at the top. With fewer apps the lower ones stay dark.
+const boxes = Object.entries(plan.boxes), shown = apps.slice(0, boxes.length).toReversed();
+const flats = shown.map((a, i) => {
+  const [key, b] = boxes[boxes.length - shown.length + i];
+  return { ...a, key, address: `${t.floor} ${Math.round(b.y / 4) + 1}, ${Math.round((b.w - 0.6) * ((b.w - 0.7) / 2.048 + 0.1))} ${t.glass}` };
+});
+const data = {
+  files: { front: front.src, left: left.src, right: right.src, ground: ground.src }, name: site.building.toUpperCase(), sign: [t.count(apps.length), t.one].map((s) => s.toLocaleUpperCase(site.language)),
+  bird: stork, car: { model: beetle, skin: beetleSkin.src, plate: site.plate }, flats: flats.map(({ key, cover, inside }) => ({ key, cover, inside })),
+};
+---
+
+<Flight flats={flats} data={data} beside beetle night="linear-gradient(#0a1230, #1a1c45 55%, #4a2a45 80%, #14121d)" />
+
+<script>
+  import { fly } from "../../scripts/fly";
+  import { createCity } from "./city";
+  fly(createCity);
+</script>

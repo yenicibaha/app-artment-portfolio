@@ -1,0 +1,21 @@
+---
+import CopyEmail from "./CopyEmail.astro";
+import { contacts, site, t } from "../lib/apps";
+/** Doors with a fixed board have room for `most` bells. The others go below the building. */
+interface Props { most?: number; rest?: boolean }
+const { most = 99, rest = false } = Astro.props;
+const room = most - (site.email ? 1 : 0), list = rest ? contacts.slice(room) : contacts.slice(0, room);
+---
+
+{(list.length > 0 || (!rest && site.email)) && (
+  <ul class={rest ? "bells-rest" : "bells"}>
+    {!rest && site.email && <li><CopyEmail label={t.email} /></li>}
+    {list.map((c) => <li><a href={c.url}>{c.label}</a></li>)}
+  </ul>
+)}
+
+<style is:global>
+  .bells .copy { text-decoration: none; text-align: left; }
+  .bells-rest { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; padding: 14px 16px 0; }
+  .bells-rest a { padding: 6px 0; }
+</style>

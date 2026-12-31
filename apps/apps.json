@@ -1,0 +1,24 @@
+{
+  "name": "Ada Park",
+  "building": "Ada's Appartman",
+  "tagline": "Small, fast tools and a few games",
+  "email": "ada@example.com",
+  "github": "octocat",
+  "links": [{ "label": "LinkedIn", "url": "https://www.linkedin.com" }],
+  "language": "en",
+  "design": "giant",
+  "music": true,
+  "gallery": true,
+  "plate": { "text": "HELLO 42", "country": "DEV" },
+  "apps": [
+    { "name": "Tidepool", "text": "A shared calendar that finds the hour everyone is free.", "short": "Finds the free hour", "tech": "TypeScript, React", "url": "https://example.com" },
+    { "name": "Night Bus", "text": "Live departures for the last ride home, readable in the rain.", "short": "The last ride home", "tech": "Flutter, Firebase", "url": "https://example.com", "button": "App Store" },
+    { "name": "Paper Kite", "text": "A one-button flying game where the wind follows the music.", "short": "Fly with the music", "tech": "Unity, C#", "url": "https://example.com", "button": "Play" },
+    { "name": "Last Slice", "text": "Leftover pizza near you, half price, from ten in the evening.", "short": "Pizza after ten", "tech": "React Native, Node.js", "url": "https://example.com", "button": "Google Play" },
+    { "name": "Greenhouse", "text": "Sensors, charts and one honest alarm for people who forget their plants.", "short": "An alarm for plants", "tech": "Python, MQTT", "url": "https://github.com/octocat/Hello-World" },
+    { "name": "Echo Cave", "text": "Find the way out by listening. Best with headphones.", "short": "A game for your ears", "tech": "Godot", "url": "https://example.com", "button": "Play" },
+    { "name": "Marginalia", "text": "Notes that stay attached to the sentence they were written about.", "short": "Notes in the margin", "tech": "Svelte, SQLite", "url": "https://example.com" },
+    { "name": "Postcard", "text": "One photo, one line, one friend a day.", "short": "One friend a day", "tech": "Swift", "url": "https://example.com", "button": "App Store" },
+    { "name": "Loupe", "text": "A command line tool that explains what a slow query is waiting for.", "short": "Explains slow SQL", "tech": "Rust", "url": "https://github.com/octocat/Hello-World" }
+  ]
+}

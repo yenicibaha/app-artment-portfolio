@@ -1,0 +1,51 @@
+---
+import Bells from "../../components/Bells.astro";
+import Choose from "../../components/Choose.astro";
+import Layout from "../../layouts/Layout.astro";
+import { apps, site } from "../../lib/apps";
+---
+
+<Layout>
+  <div class="sheet">
+    <Choose />
+    <main>
+      <div class="hello">
+        <h1>{site.building}</h1>
+        {site.tagline && <p class="muted">{site.tagline}</p>}
+      </div>
+      <ul class="rows">
+        {apps.map((a, i) => (
+          <li>
+            <a href={a.url}>
+              <img src={a.icon} alt="" width="56" height="56" loading={i < 8 ? "eager" : "lazy"} />
+              <span class="what"><strong>{a.name}</strong><span class="muted">{a.short}</span></span>
+              <span class="go">{a.button}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <Bells />
+    </main>
+  </div>
+</Layout>
+
+<style>
+  .sheet { max-width: 520px; min-height: 100vh; min-height: 100svh; margin: 0 auto; border: solid var(--line); border-width: 0 1px; }
+  .hello { padding: 32px 24px; text-align: center; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 34px; line-height: 1.15; margin-bottom: 6px; overflow-wrap: anywhere; }
+  .muted { color: var(--muted); }
+  .rows { border-bottom: 1px solid var(--line); }
+  .rows li + li { border-top: 1px solid var(--line); }
+  .rows a { display: flex; align-items: center; gap: 14px; min-height: 84px; padding: 14px 20px; text-decoration: none; }
+  .rows img { flex: none; border-radius: 13px; }
+  .what { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+  .what .muted { font-size: 15px; }
+  .go { flex: none; font-size: 14px; line-height: 1; padding: 9px 11px; border: 1px solid var(--muted); }
+  .rows a:hover .go { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .rows a:active { background: #161616; }
+  .rows a:focus-visible { outline-offset: -4px; }
+  .sheet :global(.bells) { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); overflow: hidden; border-bottom: 1px solid var(--line); }
+  .sheet :global(.bells li) { border: solid var(--line); border-width: 0 1px 1px 0; margin: 0 -1px -1px 0; }
+  .sheet :global(.bells a), .sheet :global(.bells .copy) { display: block; width: 100%; padding: 16px 8px; text-align: center; text-decoration: none; }
+  .sheet :global(.bells a:hover), .sheet :global(.bells .copy:hover) { background: var(--text); color: var(--bg); }
+</style>

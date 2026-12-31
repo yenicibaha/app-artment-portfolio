@@ -1,0 +1,11 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { at, t } from "../lib/apps";
+---
+
+<Layout title={t.notFound} index={false}>
+  <main style="padding: 30vh 24px; text-align: center">
+    <h1>{t.notFound}</h1>
+    <p><a href={at("/")}>{t.home}</a></p>
+  </main>
+</Layout>

@@ -1,0 +1,22 @@
+---
+// Only on the demo ("gallery": true): switches between the buildings.
+import { at, site } from "../lib/apps";
+import { DESIGNS } from "../lib/designs.mjs";
+const here = /\/designs\/(\w+)/.exec(Astro.url.pathname)?.[1] ?? site.design;
+---
+
+{site.gallery && (
+  <label class="choose"><span class="hidden">Building</span>
+    <select>
+      {DESIGNS.map((d) => <option value={at(`/designs/${d.id}/`)} selected={d.id === here}>{d.name}</option>)}
+      <option value={at("/designs/")}>All buildings…</option>
+    </select>
+  </label>
+)}
+
+<script>
+  document.querySelectorAll<HTMLSelectElement>(".choose select").forEach((s) => {
+    const own = s.value; s.addEventListener("change", () => { location.href = s.value; });
+    addEventListener("pageshow", () => { s.value = own; }); // after the back button
+  });
+</script>

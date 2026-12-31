@@ -1,0 +1,129 @@
+---
+import { getImage, Image } from "astro:assets";
+import Bells from "../../components/Bells.astro";
+import Choose from "../../components/Choose.astro";
+import CopyEmail from "../../components/CopyEmail.astro";
+import Layout from "../../layouts/Layout.astro";
+import { apps, site, t } from "../../lib/apps";
+import building from "./assets/building.webp";
+import shutter from "./assets/shutter.webp";
+
+const leaf = (await getImage({ src: shutter, width: 208, format: "webp" })).src;
+// The render is 480 x 1660 units; the windows sit on this grid. A thirteenth app starts a second house.
+const spot = (i: number) => `--x:${i % 2 ? 296 : 80};--y:${168 + Math.floor(i / 2) * 204}`;
+const houses = Array.from({ length: Math.ceil(apps.length / 12) }, (_, h) => apps.slice(h * 12, h * 12 + 12));
+---
+
+<Layout>
+  <div class="street" style={`--letters:${site.building.length * 0.56}`}>
+    <nav><Choose /></nav>
+    <main style={`--leaf:url(${leaf})`}>
+      {houses.map((flats, h) => (
+        <div class="house">
+          <Image class="building" src={building} alt="" widths={[480, 800, 1152]} sizes="(max-width: 480px) 100vw, 480px" loading={h ? "lazy" : "eager"} decoding="sync" />
+          {h ? <p class="sign">{site.building}</p> : <h1 class="sign">{site.building}</h1>}
+          <ul class="flats">
+            {flats.map((a, i) => (
+              <li style={spot(i)}>
+                <a class="room" href={a.url} tabindex="-1" aria-hidden="true"><img src={a.icon} alt="" width="90" height="90" /></a>
+                <button class="shutters" type="button" aria-expanded="true" aria-label={`${a.name}, ${t.window}`}><i></i><i></i></button>
+                <a class="plate" href={a.url}><strong>{a.name}</strong><span>{a.short}</span></a>
+              </li>
+            ))}
+            {h === houses.length - 1 && flats.length < 12 && (
+              <li style={spot(flats.length)}>
+                <span class="room"><b>{t.toLet}</b></span>
+                <button class="shutters" type="button" aria-expanded="true" aria-label={`${t.emptyFlat}, ${t.window}`}><i></i><i></i></button>
+                <span class="plate"><strong>{t.emptyFlat}</strong>{site.email && <CopyEmail label={t.idea} />}</span>
+              </li>
+            )}
+            {Array.from({ length: Math.max(0, 11 - flats.length) }, (_, i) => <li style={spot(flats.length + 1 + i)} aria-hidden="true"><span class="shutters closed"><i></i><i></i></span></li>)}
+          </ul>
+          <button class="door" type="button" aria-label={t.all}></button>
+          <Bells most={3} />
+          <p class="hint">{t.hintShutters}</p>
+        </div>
+      ))}
+      <Bells most={3} rest />
+    </main>
+  </div>
+</Layout>
+
+<script>
+  const all = [...document.querySelectorAll<HTMLButtonElement>("button.shutters")];
+  const set = (b: HTMLButtonElement, open: boolean) => b.setAttribute("aria-expanded", String(open));
+  const isOpen = (b: HTMLButtonElement) => b.getAttribute("aria-expanded") === "true";
+  let timers: number[] = [];
+  const setAll = (open: boolean) => {
+    timers.forEach(clearTimeout);
+    timers = all.map((b, i) => window.setTimeout(() => set(b, open), i * 90));
+  };
+  const seen = new IntersectionObserver((entries) => {
+    entries.filter((e) => e.isIntersecting).forEach((e, i) => {
+      seen.unobserve(e.target);
+      const b = e.target as HTMLButtonElement;
+      timers[all.indexOf(b)] = window.setTimeout(() => set(b, true), 500 + i * 160);
+    });
+  }, { threshold: 0.6 });
+  all.forEach((b, i) => {
+    set(b, false);
+    // What is on screen opens by itself; the rest waits until it is scrolled to.
+    if (b.getBoundingClientRect().bottom < innerHeight) timers[i] = window.setTimeout(() => set(b, true), 700 + i * 160);
+    else seen.observe(b);
+    b.addEventListener("click", () => { clearTimeout(timers[i]); seen.unobserve(b); set(b, !isOpen(b)); });
+  });
+  document.querySelectorAll(".door").forEach((door) => door.addEventListener("click", () => {
+    all.forEach((b) => seen.unobserve(b));
+    setAll(!all.some(isOpen));
+  }));
+</script>
+
+<style>
+  .street {
+    overflow: hidden;
+    background:
+      radial-gradient(1px 1px at 12% 60px, #fff, transparent), radial-gradient(1px 1px at 34% 118px, #cfd8ff, transparent), radial-gradient(1.5px 1.5px at 58% 52px, #fff, transparent),
+      radial-gradient(1px 1px at 83% 96px, #fff, transparent), radial-gradient(1px 1px at 93% 190px, #cfd8ff, transparent), radial-gradient(1px 1px at 6% 240px, #fff, transparent),
+      linear-gradient(#060914, #16203c 60%, #2a2a3c 92%, #000);
+  }
+  nav { display: flex; justify-content: space-between; max-width: 480px; margin: 0 auto; }
+  nav a { padding: 12px 16px; color: #c3c8d8; text-decoration: none; }
+  nav a:hover { color: #fff; }
+  main { max-width: 480px; margin: 0 auto; padding-bottom: 20px; container-type: inline-size; }
+  .house { position: relative; }
+  .house > :global(*), li { --u: calc(100cqw / 480); }
+  .building { display: block; width: 100%; height: auto; aspect-ratio: 480 / 1660; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  .sign {
+    position: absolute; left: calc(112 * var(--u)); top: calc(48 * var(--u)); width: calc(256 * var(--u)); height: calc(52 * var(--u)); margin: 0;
+    display: grid; place-items: center; font-size: calc(min(31, 250 / var(--letters)) * var(--u)); font-weight: 700; letter-spacing: 0; line-height: 1; white-space: nowrap;
+    color: #ffe9d2; text-shadow: 0 0 calc(3 * var(--u)) #ff9d5c, 0 0 calc(12 * var(--u)) #ff5a2a, 0 0 calc(30 * var(--u)) #ff3c1f;
+  }
+  .flats li { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(104 * var(--u)); }
+  .room { display: grid; place-items: center; height: calc(120 * var(--u)); text-decoration: none; }
+  .room img { width: calc(84 * var(--u)); height: auto; border-radius: calc(6 * var(--u)); box-shadow: 0 calc(5 * var(--u)) calc(12 * var(--u)) rgb(60 20 0 / 0.6); }
+  .room b { padding: calc(10 * var(--u)) calc(7 * var(--u)); background: #f4efe2; color: #b3201a; font-size: calc(17 * var(--u)); line-height: 1; transform: rotate(-4deg); box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) rgb(60 20 0 / 0.5); }
+  .shutters { position: absolute; inset: 0 0 auto; height: calc(120 * var(--u)); padding: 0; border: 0; background: none; perspective: calc(620 * var(--u)); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .shutters i { position: absolute; top: 0; left: 0; width: 50%; height: 100%; background: var(--leaf) center / 100% 100%; transform-origin: 0 50%; transition: transform 0.9s cubic-bezier(0.3, 1.25, 0.5, 1), filter 0.9s; }
+  .shutters i + i { left: 50%; transform-origin: 100% 50%; background-image: none; }
+  .closed { cursor: default; }
+  .shutters i + i::before { content: ""; position: absolute; inset: 0; background: var(--leaf) center / 100% 100%; transform: scaleX(-1); }
+  .shutters[aria-expanded="true"] { pointer-events: none; }
+  .shutters[aria-expanded="true"] i { pointer-events: auto; transform: rotateY(-152deg); filter: brightness(0.8); }
+  .shutters[aria-expanded="true"] i + i { transform: rotateY(152deg); }
+  .plate {
+    position: absolute; left: calc(-26 * var(--u)); top: calc(133 * var(--u)); width: calc(156 * var(--u)); height: calc(40 * var(--u));
+    display: flex; flex-direction: column; justify-content: center; text-align: center; text-decoration: none; line-height: 1.15; white-space: nowrap;
+  }
+  .plate strong { font-size: calc(17 * var(--u)); font-weight: 700; color: #ffe3b8; }
+  .plate span, .plate :global(.copy) { font-size: calc(15 * var(--u)); color: #c9c5bd; }
+  .plate:hover strong { text-decoration: underline; }
+  .door { position: absolute; left: calc(176 * var(--u)); top: calc(1416 * var(--u)); width: calc(128 * var(--u)); height: calc(188 * var(--u)); padding: 0; border: 0; background: none; cursor: pointer; }
+  :global(.bells) { position: absolute; left: calc(331 * var(--u)); top: calc(1437 * var(--u)); width: calc(110 * var(--u)); }
+  :global(.bells) :global(:is(a, .copy)) { width: 100%; display: flex; align-items: center; justify-content: space-between; height: calc(40.6 * var(--u)); padding: 0 calc(10 * var(--u)); font-size: calc(16 * var(--u)); color: #f1ede4; text-decoration: none; }
+  :global(.bells) :global(:is(a, .copy))::after { content: ""; width: calc(12 * var(--u)); height: calc(12 * var(--u)); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3cf, #e0a53a 60%, #7a4d10); }
+  :global(.bells) :global(li + li) { border-top: 1px solid #333; }
+  :global(.bells) :global(:is(a, .copy):hover) { background: #262626; }
+  .hint { position: absolute; inset: calc(1629 * var(--u)) 0 auto; text-align: center; font-size: calc(15 * var(--u)); line-height: 1.3; color: #b9bdc9; }
+  @media (prefers-reduced-motion: reduce) { .shutters i { transition: none; } }
+</style>

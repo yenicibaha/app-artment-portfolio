@@ -1,0 +1,153 @@
+---
+// The page around every building you fly through. Without scripts or WebGL it is a plain list of the apps.
+import Choose from "./Choose.astro";
+import CopyEmail from "./CopyEmail.astro";
+import Layout from "../layouts/Layout.astro";
+import { apps, contacts, music, site, t, type App } from "../lib/apps";
+
+interface Props {
+  /** The apps that have a window, in the order they are visited, with a line on where they live. */
+  flats: (App & { address: string })[];
+  /** What the scene needs to know. */
+  data: object;
+  /** Beside: text left and building right where the screen is wide. */
+  beside?: boolean; night?: string; bird?: "stork" | "bird"; beetle?: boolean;
+}
+const { flats, data, beside = false, night, bird = "stork", beetle = false } = Astro.props;
+const count = t.count(apps.length);
+---
+
+<Layout>
+  {night && <style is:inline set:html={`:root{--night:${night}}`} />}
+  <canvas class="city" aria-hidden="true"></canvas>
+  <div class="bar">
+    <Choose />
+    {music && <button type="button" class="music" data-src={music} aria-pressed="false">{t.music}</button>}
+  </div>
+  <button type="button" class="play small" data-go={t.fly} data-stop={t.stop}></button>
+  <main class:list={["street", { beside }]}>
+    <section class="start">
+      <p class="name">{count}, {beside ? t.one : t.street}</p>
+      <h1>{site.building}</h1>
+      {site.tagline && <p class="lead">{site.tagline}</p>}
+      <button type="button" class="play big">{bird === "stork" ? t.flyStork : t.flyBird}</button>
+      <p class="or">{t.scroll}</p>
+    </section>
+    <ol>
+      {flats.map((a, i) => (
+        <li id={`flat-${i + 1}`}>
+          <article class="card">
+            <img src={a.icon} alt="" width="56" height="56" />
+            <div>
+              <h2>{a.name}</h2>
+              <p class="address">{a.address}</p>
+              <p>{a.text}</p>
+              {a.tech && <p class="tech">{a.tech}</p>}
+              <a class="go" href={a.url}>{a.button}<span class="hidden"> {a.name}</span></a>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ol>
+    <section class="end">
+      <h2>{count}</h2>
+      <ul class="live">{apps.map((a) => <li><a href={a.url}>{a.name}</a></li>)}</ul>
+      <p class="contact-links">
+        <CopyEmail label={t.copyEmail} />
+        {contacts.map((c) => <a href={c.url}>{c.label}</a>)}
+      </p>
+    </section>
+  </main>
+  <nav class="dock" aria-label={t.apps}>
+    {flats.map((a, i) => <a href={`#flat-${i + 1}`} aria-label={a.name} title={a.name}><img src={a.icon} alt="" width="32" height="32" /></a>)}
+  </nav>
+  <p class="toast" role="status" data-text={t.empty}></p>
+  {bird === "stork" && <p class="credit">3D: <a href="https://sketchfab.com/3d-models/none-224ec84e92424611a1ba9178b663be0b">chernyi.r</a>, {beetle && <Fragment><a href="https://sketchfab.com/3d-models/none-f03e5ba5e81b4562958645fe27565f3a">aleksey.matveenko</a>, </Fragment>}<a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>, {t.adapted}</p>}
+  <script type="application/json" id="city-data" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
+</Layout>
+
+<style>
+  /* On html, not body: a body background would cover the canvas behind the page. */
+  :global(html:has(.city)) { background: var(--night, linear-gradient(#05071a, #1a1c45 55%, #3a2850 80%, #0b0c1d)) fixed; }
+  .city { position: fixed; inset: 0; z-index: -1; display: none; width: 100%; height: 100lvh; opacity: 0; transition: opacity 0.8s; }
+  .city.ready { opacity: 1; }
+  :global(.fly) .city { display: block; }
+  .bar { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; justify-content: space-between; }
+  .music { margin-left: auto; padding: 14px 18px; text-decoration: none; text-shadow: 0 1px 6px #000; }
+  .music { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .music::before { content: "♪"; margin-right: 7px; opacity: 0.55; }
+  .music::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border: 1px solid currentColor; border-radius: 50%; vertical-align: 1px; }
+  .music[aria-pressed="true"]::before { opacity: 1; }
+  .music[aria-pressed="true"]::after { background: #7fd0ff; border-color: #7fd0ff; }
+  .music:hover, .go:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  main { max-width: none; border: 0; background: none; }
+  section { margin: 0; border: 0; background: none; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  h1 { margin: 0 0 14px; font-size: clamp(44px, 7.6vw, 104px); font-weight: 700; line-height: 0.96; letter-spacing: -0.025em; text-wrap: balance; }
+  .name { margin: 0 0 12px; font-size: 24px; font-weight: 700; color: #ffd08a; }
+  h2 { padding: 0; border: 0; font-weight: 700; }
+  .start, .end { display: flex; flex-direction: column; align-items: center; padding: 104px 16px 0; text-align: center; font-size: 19px; text-shadow: 0 2px 14px #000, 0 0 40px #05071a; }
+  .end { position: relative; padding-top: 112px; }
+  .beside :is(.start, .end)::before { content: ""; position: absolute; z-index: -1; left: 0; top: 0; width: min(900px, 62vw); height: 100lvh; background: linear-gradient(90deg, rgb(8 6 26 / 0.7), rgb(8 6 26 / 0.45) 55%, transparent); }
+  @media (max-aspect-ratio: 21/20) { .beside :is(.start, .end)::before { display: none; } }
+  .end h2 { font-size: clamp(34px, 7vw, 56px); line-height: 1.05; margin-bottom: 6px; }
+  .live { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; max-width: min(1000px, 100%); margin: 0; padding: 0; list-style: none; }
+  .live li { padding: 0; }
+  .live a { color: #ffd9a0; }
+  .play { border: 0; background: #ffd9a0; color: #23130a; font: 700 18px/1 "Chakra Petch", sans-serif; cursor: pointer; }
+  .play::before { content: ""; display: inline-block; margin-right: 9px; border: solid transparent; border-width: 7px 0 7px 12px; border-left-color: currentColor; vertical-align: -2px; }
+  .play:hover { background: #ffe8c4; }
+  .play.big { margin-top: 10px; padding: 15px 24px; border-radius: 12px; }
+  .play.small { position: fixed; z-index: 3; top: 8px; left: 50%; padding: 11px 15px; border-radius: 10px; font-size: 16px; transform: translateX(-50%); opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; }
+  .play.small::after { content: attr(data-go); }
+  :global(.playing) .play.small::after { content: attr(data-stop); }
+  :global(.playing) .play.small::before { width: 12px; height: 13px; border-width: 0 4px; border-color: currentColor; }
+  :global(.playing) .play.small, :global(.away) .play.small { opacity: 1; visibility: visible; }
+  :global(html:not(.fly)) .play, :global(html:not(.fly)) .or { display: none; }
+  .or { margin-top: 8px; font-size: 16px; }
+  .credit { position: fixed; z-index: 3; left: 10px; bottom: calc(4px + env(safe-area-inset-bottom)); margin: 0; font-size: 9px; line-height: 1.3; color: rgb(214 219 240 / 0.62); }
+  .credit a { color: inherit; text-decoration: none; }
+  .credit a:hover { text-decoration: underline; }
+  .contact-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; margin-top: 8px; }
+  .toast { position: fixed; z-index: 3; left: 50%; top: 112px; width: max-content; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 10px; background: #ffd9a0; color: #23130a; text-align: center; opacity: 0; transform: translate(-50%, -8px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .card { display: flex; gap: 14px; max-width: 460px; margin: 0 auto; padding: 16px 18px; background: rgb(8 10 26 / 0.86); border: 1px solid rgb(255 205 140 / 0.28); border-radius: 14px; font-size: 16px; line-height: 1.4; }
+  .card img { flex: none; width: 56px; height: 56px; border-radius: 12px; }
+  .card h2 { font-size: 23px; line-height: 1.15; }
+  .address { font-size: 14px; color: #ffc37a; margin-bottom: 6px; }
+  .tech { font-size: 14px; color: #a9afc8; margin: 4px 0 6px; }
+  .go { display: inline-block; padding: 2px 0; font-weight: 700; color: #ffd9a0; text-decoration: underline; }
+  .dock { display: none; }
+  /* Plain list, used when the film cannot start. */
+  li { padding: 8px 16px; }
+  :global(html:not(.fly)) .end { padding-bottom: 64px; }
+
+  /* Every flat is one screen of scrolling; its card waits at the bottom. */
+  :global(.fly) .start, :global(.fly) ol > li { height: 110vh; height: 110lvh; padding-bottom: 0; }
+  :global(.fly) .end { height: 100vh; height: 100lvh; }
+  :global(.fly) .card { position: fixed; z-index: 2; left: 16px; right: 16px; bottom: calc(68px + env(safe-area-inset-bottom)); opacity: 0; visibility: hidden; transform: translateY(14px); }
+  :global(.fly) .city.ready ~ .street .card { transition: opacity 0.35s, transform 0.35s, visibility 0.35s; }
+  :global(.fly) ol > li.on .card { opacity: 1; visibility: visible; transform: none; }
+  :global(.fly) .dock { position: fixed; z-index: 2; inset: auto 0 0; display: flex; overflow-x: auto; scrollbar-width: none; padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(4 5 16 / 0.85) 40%); }
+  .dock a:first-child { margin-left: auto; }
+  .dock a:last-child { margin-right: auto; }
+  .dock a { flex: 1 0 34px; max-width: 48px; display: grid; place-items: center; height: 46px; opacity: 0.6; transition: opacity 0.2s, transform 0.2s; }
+  .dock img { width: 28px; height: 28px; border-radius: 7px; }
+  .dock a:hover, .dock a[aria-current] { opacity: 1; }
+  .dock a[aria-current] { transform: translateY(-3px) scale(1.18); }
+  @media (max-width: 899px) { :global(.fly) .credit { bottom: calc(58px + env(safe-area-inset-bottom)); } :global(.fly) .card { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+  /* Next to the building where there is room, above it elsewhere. */
+  @media (min-aspect-ratio: 21/20) {
+    .beside .start, .beside .end { align-items: flex-start; justify-content: center; max-width: none; padding: 0 0 40px clamp(24px, 6vw, 110px); text-align: left; }
+    .beside .start > * { max-width: 46vw; }
+    .beside .end > * { max-width: 36vw; }
+    .beside .live, .beside .contact-links { justify-content: flex-start; }
+  }
+  @media (min-width: 900px) and (min-height: 600px) {
+    :global(.fly) .card { left: 48px; right: auto; bottom: 96px; width: 400px; }
+    .dock img { width: 32px; height: 32px; }
+  }
+  @media (prefers-reduced-motion: reduce) { :global(.fly) .city.ready ~ .street .card, .toast, .dock a { transition: none; } }
+  /* Narrow screens: the flight button moves below the bar, clear of the music button. */
+  @media (max-width: 480px) { .or { display: none; } .play.small { top: calc(58px + env(safe-area-inset-top)); } }
+</style>
