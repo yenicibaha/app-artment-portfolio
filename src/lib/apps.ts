@@ -1,4 +1,5 @@
 import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
 import { z } from "astro/zod";
 import raw from "../../apps/apps.json";
 import { cover, icon, tone } from "./draw";
@@ -31,6 +32,12 @@ const full = (file: string) => {
   if (!found) throw new Error(`apps/apps.json uses "${file}", but apps/images has no such picture.`);
   return found.default.src;
 };
+
+/** A light copy of a picture for a window seen from across the street. Near the bird the original is shown. */
+export async function fromAfar(src: string) {
+  const file = Object.values(files).find((f) => f.default.src === src)?.default;
+  return file && file.format !== "svg" ? (await getImage({ src: file, width: Math.min(1024, file.width), format: "webp", quality: 82 })).src : src;
+}
 
 /** Adds the base path, so the site also works in a subfolder such as github.io/name. */
 export const at = (path: string) => (/^(\w+:|\/\/|#)/.test(path) ? path : `${import.meta.env.BASE_URL.replace(/\/$/, "")}/${path.replace(/^\//, "")}`);

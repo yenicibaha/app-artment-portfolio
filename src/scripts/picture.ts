@@ -27,19 +27,21 @@ export async function loadPicture(renderer: WebGLRenderer, url: string, ratio: n
 }
 
 /** Full pictures for the windows near the bird, small ones for those already passed, nothing for the rest. Keeps the memory of a phone free. */
-export function createPictures(renderer: WebGLRenderer, list: { cover: string; inside: string }[], ratio: (i: number) => number, wear: (i: number, a: Picture, b: Picture) => void) {
-  const state = list.map(() => ({ has: 0, busy: false, worn: [] as Texture[] }));
+export function createPictures(renderer: WebGLRenderer, list: { cover: string; inside: string; far?: string }[], ratio: (i: number) => number, wear: (i: number, a: Picture, b: Picture) => void) {
+  const state = list.map(() => ({ has: 0, tried: false, busy: false, worn: [] as Texture[] }));
   return {
+    /** Whether a window has something to show; also true when its picture could not be loaded. */
+    has: (i: number) => state[i].tried,
     /** `at` is the window the bird is heading for, counted from 0. */
     update(at: number, all: boolean) {
       state.forEach((s, i) => {
         const want = Math.abs(i - at) <= 1 ? 2 : s.has || all ? 1 : 0;
         if (s.busy || want === s.has || (want === 1 && s.has === 2 && Math.abs(i - at) <= 2)) return;
-        s.busy = true; const most = want === 1 ? 1024 : Infinity, { cover, inside } = list[i];
-        const first = loadPicture(renderer, cover, ratio(i), most);
+        s.busy = true; const most = want === 1 ? 1024 : Infinity, { cover, far = cover } = list[i], inside = want === 1 ? cover : list[i].inside;
+        const first = loadPicture(renderer, want === 1 ? far : cover, ratio(i), most);
         Promise.all([first, inside === cover ? first : loadPicture(renderer, inside, ratio(i), most)]).then(([a, b]) => {
-          wear(i, a, b); s.worn.forEach((t) => t.dispose()); s.worn = [...new Set([a.texture, b.texture])]; s.has = want; s.busy = false;
-        }).catch(() => { s.has = want; s.busy = false; });
+          wear(i, a, b); s.worn.forEach((t) => t.dispose()); s.worn = [...new Set([a.texture, b.texture])]; s.has = want; s.busy = false; s.tried = true;
+        }).catch(() => { s.has = want; s.busy = false; s.tried = true; });
       });
     },
   };

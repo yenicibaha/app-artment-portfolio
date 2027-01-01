@@ -12,7 +12,7 @@ import { createBird } from "../../scripts/bird";
 import { createCover } from "../../scripts/cover";
 
 /** With an `icon` the room shows that; otherwise the whole window is the app's picture. */
-interface Flat { building: number; floor: number; cover: string; inside: string; icon?: string; color: string }
+interface Flat { building: number; floor: number; cover: string; inside: string; far?: string; icon?: string; color: string }
 interface Options extends Stage { street: number[]; flats: Flat[]; textures: Record<string, string> }
 
 // One unit is 100 pixels of the façade render.

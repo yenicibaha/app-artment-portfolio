@@ -4,7 +4,7 @@ import { createGlide, type Stop } from "../../scripts/glide";
 import { createCar, type CarFiles } from "../tower/car";
 import { createBuilding, SCREENS, type Files } from "./building";
 
-interface Options extends Stage { files: Files; flats: { screen: number; cover: string; inside: string; color: string }[]; car: CarFiles; name: string }
+interface Options extends Stage { files: Files; flats: { screen: number; cover: string; inside: string; far?: string; color: string }[]; car: CarFiles; name: string }
 const tan = (deg: number) => Math.tan(MathUtils.degToRad(deg));
 
 export function createCity({ files, flats, car: carFiles, name, ...stage }: Options): Flyable {

@@ -2,7 +2,7 @@
 import Flight from "../../components/Flight.astro";
 import beetle from "../../assets/models/beetle.glb?url";
 import beetleSkin from "../../assets/models/beetle.webp";
-import { open } from "../../lib/apps";
+import { fromAfar, open } from "../../lib/apps";
 import front from "./assets/front.webp";
 import ground from "./assets/ground.webp";
 import left from "./assets/left.webp";
@@ -18,7 +18,7 @@ const flats = shown.map((a, i) => {
 });
 const data = {
   files: { front: front.src, left: left.src, right: right.src, ground: ground.src }, name: site.building.toUpperCase(), sign: [t.count(apps.length), t.one].map((s) => s.toLocaleUpperCase(site.language)),
-  car: { model: beetle, skin: beetleSkin.src, plate: site.plate }, flats: flats.map(({ key, cover, inside, color }) => ({ key, cover, inside, color })),
+  car: { model: beetle, skin: beetleSkin.src, plate: site.plate }, flats: await Promise.all(flats.map(async ({ key, cover, inside, color }) => ({ key, cover, inside, color, far: await fromAfar(cover) }))),
 };
 ---
 

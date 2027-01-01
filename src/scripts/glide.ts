@@ -11,7 +11,7 @@ export interface Window { glass: Mesh; uniforms: { a: { value: Texture }; b: { v
 export interface Home { cx: number; cy: number; z: number; w: number; h: number; /** The part of it that is glass. */ W: number; H: number }
 export interface Stop { pos: Vector3; look: Vector3; perch: Vector3; shift: Vector2; size: number }
 interface Options extends Stage {
-  renderer: WebGLRenderer; scene: World; camera: PerspectiveCamera; root: Object3D; sky: Object3D; windows: Window[]; homes: Home[]; pictures: { cover: string; inside: string; color: string }[];
+  renderer: WebGLRenderer; scene: World; camera: PerspectiveCamera; root: Object3D; sky: Object3D; windows: Window[]; homes: Home[]; pictures: { cover: string; inside: string; far?: string; color: string }[];
   /** The whole route for this shape of screen: the ground, every window, the whole building. */
   route(aspect: number): Stop[]; ready(): boolean; low: number; each?(camera: PerspectiveCamera): void;
 }
@@ -80,7 +80,7 @@ export function createGlide({ canvas, still, style, onEmpty, renderer, scene, ca
 
     sharp.update(Math.round(target) - 1, cam > last - 0.5);
     state.forEach((h, i) => {
-      const at = wing > i + 1 - 0.36; h.open = damp(h.open, at !== h.flipped ? 1 : 0, covers[i] ? 2.8 : 1.9, dt); if (h.open > 0.998) h.open = 1; if (h.open < 0.001) h.open = 0;
+      const at = wing > i + 1 - 0.36 && sharp.has(i); h.open = damp(h.open, at !== h.flipped ? 1 : 0, covers[i] ? 2.8 : 1.9, dt); if (h.open > 0.998) h.open = 1; if (h.open < 0.001) h.open = 0;
       const u = windows[i].uniforms, cover = covers[i]; if (cover) { cover.set(h.open); u.open.value = 1; } else u.open.value = h.open;
       // Cover first, then a look inside the app, and back.
       if (Math.abs(target - i - 1) < 0.5 && h.open > 0.96 && !still) h.since += dt; else if (Math.abs(target - i - 1) >= 0.5) h.since = 0;

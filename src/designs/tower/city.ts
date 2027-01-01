@@ -4,7 +4,7 @@ import { createGlide, type Stop } from "../../scripts/glide";
 import { createCar, type CarFiles } from "./car";
 import { CAR, PARKED, VIEW, box, createTower, hero, type TowerFiles } from "./tower";
 
-interface Options extends Stage { files: TowerFiles; flats: { key: string; cover: string; inside: string; color: string }[]; car: CarFiles; name: string; sign: [string, string] }
+interface Options extends Stage { files: TowerFiles; flats: { key: string; cover: string; inside: string; far?: string; color: string }[]; car: CarFiles; name: string; sign: [string, string] }
 const { lerp, mapLinear } = MathUtils;
 
 export function createCity({ files, flats, car: carFiles, name, sign, ...stage }: Options): Flyable {

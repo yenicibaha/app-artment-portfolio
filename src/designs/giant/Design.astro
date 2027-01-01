@@ -2,7 +2,7 @@
 import Flight from "../../components/Flight.astro";
 import beetle from "../../assets/models/beetle.glb?url";
 import beetleSkin from "../../assets/models/beetle.webp";
-import { open } from "../../lib/apps";
+import { fromAfar, open } from "../../lib/apps";
 import day from "./assets/day.webp";
 import night from "./assets/night.webp";
 import rooms from "./assets/rooms.webp";
@@ -14,7 +14,7 @@ const shown = apps.slice(0, screens.length).toReversed(), step = screens.length 
 const flats = shown.map((a, i) => { const screen = Math.round(screens.length - (shown.length - 1 - i) * step) - 1; return { ...a, screen, address: `${t.floor} ${Math.round(screens[screen].y / 4.6)}` }; });
 const data = {
   files: { day: day.src, night: night.src, rooms: rooms.src }, name: site.building.toLocaleUpperCase(site.language), car: { model: beetle, skin: beetleSkin.src, plate: site.plate },
-  flats: flats.map(({ screen, cover, inside, color }) => ({ screen, cover, inside, color })),
+  flats: await Promise.all(flats.map(async ({ screen, cover, inside, color }) => ({ screen, cover, inside, color, far: await fromAfar(cover) }))),
 };
 ---
 
