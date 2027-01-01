@@ -2,12 +2,13 @@
 import Flight from "../../components/Flight.astro";
 import beetle from "../../assets/models/beetle.glb?url";
 import beetleSkin from "../../assets/models/beetle.webp";
-import { apps, site, t } from "../../lib/apps";
+import { open } from "../../lib/apps";
 import front from "./assets/front.webp";
 import ground from "./assets/ground.webp";
 import left from "./assets/left.webp";
 import right from "./assets/right.webp";
 import plan from "./windows.json";
+const { apps, site, t } = open(Astro.url);
 
 // Eleven windows, the largest ones at the top. With fewer apps the lower ones stay dark.
 const boxes = Object.entries(plan.boxes), shown = apps.slice(0, boxes.length).toReversed();

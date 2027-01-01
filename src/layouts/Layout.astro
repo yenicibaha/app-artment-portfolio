@@ -4,7 +4,8 @@ import "@fontsource/chakra-petch/latin-ext-500.css";
 import "@fontsource/chakra-petch/latin-700.css";
 import "@fontsource/chakra-petch/latin-ext-700.css";
 import "../styles/global.css";
-import { apps, at, contacts, site, summary } from "../lib/apps";
+import { at, open } from "../lib/apps";
+const { apps, contacts, site, summary } = open(Astro.url);
 
 interface Props { title?: string; index?: boolean; text?: string }
 const home = Astro.url.pathname === at("/"), { title = `${site.building} – ${site.name}`, index = home, text = summary } = Astro.props;
@@ -12,7 +13,7 @@ const abs = (p: string) => new URL(at(p), Astro.site).toString();
 // Tells search engines whose apps these are.
 const schema = {
   "@context": "https://schema.org", "@type": "ProfilePage", url: abs("/"), name: title,
-  mainEntity: { "@type": "Person", name: site.name, description: site.tagline, url: abs("/"), sameAs: contacts.map((c) => c.url).filter((u) => /^https?:/.test(u)), subjectOf: apps.map((a) => ({ "@type": "SoftwareApplication", name: a.name, description: a.text, url: a.url })) },
+  mainEntity: { "@type": "Person", name: site.name, description: site.tagline, url: abs("/"), sameAs: contacts.map((c) => c.url).filter((u) => /^https?:/.test(u)), subjectOf: apps.map((a) => ({ "@type": site.profession === "developer" ? "SoftwareApplication" : "CreativeWork", name: a.name, description: a.text, url: a.url })) },
 };
 ---
 

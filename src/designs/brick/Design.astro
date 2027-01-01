@@ -3,7 +3,7 @@ import { getImage, Image } from "astro:assets";
 import Bells from "../../components/Bells.astro";
 import Choose from "../../components/Choose.astro";
 import Layout from "../../layouts/Layout.astro";
-import { apps, site, styleFor, t } from "../../lib/apps";
+import { open } from "../../lib/apps";
 import "../../styles/covers.css";
 import entrance from "./assets/entrance.webp";
 import floor1 from "./assets/floor-1.webp";
@@ -11,6 +11,7 @@ import floor2 from "./assets/floor-2.webp";
 import floor3 from "./assets/floor-3.webp";
 import roof from "./assets/roof.webp";
 import screen from "./assets/screen.webp";
+const { apps, site, styleFor, t } = open(Astro.url);
 
 const panel = (await getImage({ src: screen, width: 560, format: "webp" })).src;
 // Three rendered floors take turns, so the building grows with the list.

@@ -1,0 +1,17 @@
+{
+  "profession": "writer",
+  "tagline": "Novels, essays and one long walk",
+  "phone": "+1 555 0100",
+  "links": [{ "label": "Instagram", "url": "https://www.instagram.com" }],
+  "works": [
+    { "name": "The Lift Operator", "text": "A novel set in one building, over one power cut.", "short": "One building, one power cut", "details": "Novel, 2027", "url": "https://example.com", "button": "Read a chapter" },
+    { "name": "Salt in the Coffee", "text": "Three sisters inherit a café and its debts.", "short": "Three sisters, one café", "details": "Novel, 2024", "url": "https://example.com", "button": "Read a chapter" },
+    { "name": "Walking Home", "text": "An essay about covering 412 kilometres with the wrong shoes.", "short": "412 km, wrong shoes", "details": "Essay, 2026", "url": "https://example.com", "button": "Read" },
+    { "name": "Lost Property", "text": "Short stories from a railway office.", "short": "Stories from a railway office", "details": "Stories, 2022", "url": "https://example.com", "button": "Read a chapter" },
+    { "name": "The Last Typist", "text": "A profile of the woman who still types a city's wills.", "short": "The woman who types wills", "details": "Reportage, 2025", "url": "https://example.com", "button": "Read" },
+    { "name": "Letters to a Lighthouse", "text": "A children's book about waiting for an answer.", "short": "A book about waiting", "details": "Children's book, 2021", "url": "https://example.com", "button": "Look inside" },
+    { "name": "Who Owns the Sea", "text": "An investigation into a beach with eleven owners.", "short": "A beach with eleven owners", "details": "Reportage, 2023", "url": "https://example.com", "button": "Read" },
+    { "name": "Notes on Queues", "text": "Small observations, standing up.", "short": "Observations, standing up", "details": "Column, weekly", "url": "https://example.com", "button": "Read" },
+    { "name": "Dictionary of Rain", "text": "Forty words for weather, and the people who used them.", "short": "Forty words for rain", "details": "Essay, 2020", "url": "https://example.com", "button": "Read" }
+  ]
+}

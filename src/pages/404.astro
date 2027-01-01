@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { at, t } from "../lib/apps";
+import { at, open } from "../lib/apps";
+const { t } = open(Astro.url);
 ---
 
 <Layout title={t.notFound} index={false}>

@@ -1,0 +1,17 @@
+{
+  "profession": "architect",
+  "tagline": "Small buildings, long summers",
+  "phone": "+1 555 0100",
+  "links": [{ "label": "Instagram", "url": "https://www.instagram.com" }],
+  "works": [
+    { "name": "House with Two Courtyards", "text": "A family house where every room opens to shade.", "short": "Every room opens to shade", "details": "240 m², completed 2026", "url": "https://example.com", "button": "See the project" },
+    { "name": "Village Library", "text": "A reading room under one long roof, built by local carpenters.", "short": "One roof, many readers", "details": "380 m², completed 2025", "url": "https://example.com", "button": "See the project" },
+    { "name": "Boat Workshop", "text": "A timber hall that opens completely on one side.", "short": "A hall with no fourth wall", "details": "520 m², completed 2024", "url": "https://example.com", "button": "See the project" },
+    { "name": "Stair School", "text": "Three classrooms around a staircase wide enough to teach on.", "short": "A school on a staircase", "details": "1,100 m², completed 2023", "url": "https://example.com", "button": "See the project" },
+    { "name": "Stone Cabin", "text": "Forty square metres, one window, one mountain.", "short": "One window, one mountain", "details": "40 m², completed 2022", "url": "https://example.com", "button": "See the project" },
+    { "name": "Market Canopy", "text": "Shade for sixty stalls that folds away at night.", "short": "Shade for sixty stalls", "details": "900 m², in progress", "url": "https://example.com", "button": "See the project" },
+    { "name": "Old Mill", "text": "A ruined mill turned into six rooms and a bakery.", "short": "Six rooms and a bakery", "details": "Restoration, 2022", "url": "https://example.com", "button": "See the project" },
+    { "name": "Courtyard Flats", "text": "Twelve homes that share a garden and a laundry.", "short": "Twelve homes, one garden", "details": "1,450 m², in progress", "url": "https://example.com", "button": "See the project" },
+    { "name": "Bus Shelter", "text": "The smallest building we ever fought for.", "short": "Small, and worth it", "details": "6 m², completed 2021", "url": "https://example.com", "button": "See the project" }
+  ]
+}

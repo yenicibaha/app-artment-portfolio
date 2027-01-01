@@ -18,7 +18,11 @@ export function fly(create: (stage: Stage & any) => Scene) {
   root.classList.add("fly");
   let scene: Scene;
   try { scene = create({ canvas, still, style, onEmpty, ...JSON.parse(document.getElementById("city-data")!.textContent!) }); }
-  catch (e) { root.classList.remove("fly"); console.warn(e); return; } // without WebGL the page stays a plain list
+  catch (e) { root.classList.remove("fly", "loading"); console.warn(e); return; } // without WebGL the page stays a plain list
+
+  // The page appears together with the building.
+  const show = () => { if (canvas.classList.contains("ready")) { root.classList.remove("loading"); seen.disconnect(); } }, seen = new MutationObserver(show);
+  seen.observe(canvas, { attributeFilter: ["class"] }); show();
 
   let step = 1, now = -2, trip = 0;
   const last = items.length + 1, FLY = 2400, REST = 5200, where = () => scrollY / step;

@@ -1,0 +1,17 @@
+{
+  "profession": "musician",
+  "tagline": "Cello, tape and good echoes",
+  "phone": "+1 555 0100",
+  "links": [{ "label": "Instagram", "url": "https://www.instagram.com" }],
+  "works": [
+    { "name": "Low Tide", "text": "Eight pieces for cello and a harbour at night.", "short": "Cello and a harbour", "details": "Album, 2026", "url": "https://example.com", "button": "Listen" },
+    { "name": "Paper Moon", "text": "A slow waltz recorded in one take.", "short": "A waltz in one take", "details": "Single, 2026", "url": "https://example.com", "button": "Listen" },
+    { "name": "Rooms", "text": "Each piece was written for the room it was recorded in.", "short": "Nine rooms, nine pieces", "details": "Album, 2025", "url": "https://example.com", "button": "Listen" },
+    { "name": "The Ferryman", "text": "Music for a film with almost no words.", "short": "A film without words", "details": "Film score, 2025", "url": "https://example.com", "button": "Watch" },
+    { "name": "Live at the Cistern", "text": "An hour underground with a nine-second echo.", "short": "A nine-second echo", "details": "Live album, 2024", "url": "https://example.com", "button": "Listen" },
+    { "name": "Small Hours", "text": "Lullabies for people who cannot sleep.", "short": "For people who can't sleep", "details": "EP, 2023", "url": "https://example.com", "button": "Listen" },
+    { "name": "Northern Line", "text": "String quartet in four stations.", "short": "A quartet in four stations", "details": "Chamber music, 2023", "url": "https://example.com", "button": "Listen" },
+    { "name": "Thread", "text": "A duet with a loom.", "short": "A duet with a loom", "details": "Single, 2022", "url": "https://example.com", "button": "Listen" },
+    { "name": "Winter Songs", "text": "Six old songs with new harmonies.", "short": "Old songs, new harmonies", "details": "EP, 2021", "url": "https://example.com", "button": "Listen" }
+  ]
+}

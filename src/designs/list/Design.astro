@@ -2,7 +2,8 @@
 import Bells from "../../components/Bells.astro";
 import Choose from "../../components/Choose.astro";
 import Layout from "../../layouts/Layout.astro";
-import { apps, site } from "../../lib/apps";
+import { open } from "../../lib/apps";
+const { apps, site } = open(Astro.url);
 ---
 
 <Layout>

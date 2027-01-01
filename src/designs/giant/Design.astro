@@ -2,11 +2,12 @@
 import Flight from "../../components/Flight.astro";
 import beetle from "../../assets/models/beetle.glb?url";
 import beetleSkin from "../../assets/models/beetle.webp";
-import { apps, site, t } from "../../lib/apps";
+import { open } from "../../lib/apps";
 import day from "./assets/day.webp";
 import night from "./assets/night.webp";
 import rooms from "./assets/rooms.webp";
 import screens from "./screens.json";
+const { apps, site, t } = open(Astro.url);
 
 // Twelve screens. With fewer apps some of them stay dark, spread over the whole height.
 const shown = apps.slice(0, screens.length).toReversed(), step = screens.length / shown.length;

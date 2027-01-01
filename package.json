@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "private": true,
   "license": "MIT",
-  "description": "A link in bio for people who ship apps: every app gets a flat in your building. Nine buildings to choose from, made for phones",
+  "description": "A link in bio for any profession: everything you made gets a flat in your building. Nine buildings to choose from, made for phones",
   "engines": {
     "node": ">=22.23.4"
   },

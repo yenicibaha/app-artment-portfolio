@@ -1,16 +1,17 @@
 ---
 // Only on the demo ("gallery": true): switches between the buildings, and leads to the template.
-import { at, site } from "../lib/apps";
+import { at, open } from "../lib/apps";
 import { DESIGNS } from "../lib/designs.mjs";
-const here = /\/designs\/(\w+)/.exec(Astro.url.pathname)?.[1] ?? site.design;
+const { site } = open(Astro.url);
+const [, folder = "designs", id] = /\/(designs|for\/\w+)\/(\w+)/.exec(Astro.url.pathname) ?? [], here = id ?? site.design;
 ---
 
 {site.gallery && (
   <div class="choose">
     <label><span class="hidden">Building</span>
       <select>
-        {DESIGNS.map((d) => <option value={at(`/designs/${d.id}/`)} selected={d.id === here}>{d.name}</option>)}
-        <option value={at("/")}>Studio…</option>
+        {DESIGNS.map((d) => <option value={at(`/${folder}/${d.id}/`)} selected={d.id === here}>{d.name}</option>)}
+        <option value={at("/")} data-studio>Studio…</option>
       </select>
     </label>
     <a class="use" href="https://github.com/yenicibaha/app-artman">Use it on GitHub</a>
@@ -23,11 +24,12 @@ const here = /\/designs\/(\w+)/.exec(Astro.url.pathname)?.[1] ?? site.design;
   .use:hover { background: #ffe8c4; color: #23130a; }
   :global(.embed) .choose { display: none; }
   @media (max-width: 420px) { .choose select { max-width: 31vw; } .use { padding-inline: 9px; } }
+  @media (max-width: 385px) { .choose { gap: 2px; padding-right: 4px; } .choose select { max-width: 25vw; } .use { padding-inline: 7px; font-size: 14px; } }
 </style>
 
 <script>
   document.querySelectorAll<HTMLSelectElement>(".choose select").forEach((s) => {
-    const own = s.value; s.addEventListener("change", () => { location.href = s.value.includes("/designs/") ? s.value + location.search : s.value; });
+    const own = s.value; s.addEventListener("change", () => { location.href = s.selectedOptions[0].dataset.studio === undefined ? s.value + location.search : s.value; });
     addEventListener("pageshow", () => { s.value = own; }); // after the back button
   });
 </script>

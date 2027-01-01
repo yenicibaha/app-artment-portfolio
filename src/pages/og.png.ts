@@ -1,5 +1,6 @@
 import sharp from "sharp";
-import { apps, site, t } from "../lib/apps";
+import { open } from "../lib/apps";
+const { apps, site, t } = open(new URL("https://x.dev/"));
 
 /** The picture shown when somebody shares the page: your building, one lit window per app. */
 const safe = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);

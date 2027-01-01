@@ -4,10 +4,11 @@ import Bells from "../../components/Bells.astro";
 import Choose from "../../components/Choose.astro";
 import CopyEmail from "../../components/CopyEmail.astro";
 import Layout from "../../layouts/Layout.astro";
-import { apps, site, styleFor, t } from "../../lib/apps";
+import { open } from "../../lib/apps";
 import "../../styles/covers.css";
 import building from "./assets/building.webp";
 import shutter from "./assets/shutter.webp";
+const { apps, site, styleFor, t } = open(Astro.url);
 
 const leaf = (await getImage({ src: shutter, width: 208, format: "webp" })).src;
 // The render is 480 x 1660 units; the windows sit on this grid. A thirteenth app starts a second house.

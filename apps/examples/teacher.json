@@ -1,0 +1,17 @@
+{
+  "profession": "teacher",
+  "tagline": "Physics with kites and bicycles",
+  "phone": "+1 555 0100",
+  "links": [{ "label": "Instagram", "url": "https://www.instagram.com" }],
+  "works": [
+    { "name": "Physics on a Bicycle", "text": "Forces, gears and balance, outdoors, in six lessons.", "short": "Forces, outdoors", "details": "Ages 12 to 15, 6 lessons", "url": "https://example.com", "button": "See the course" },
+    { "name": "Build a Radio", "text": "Students go home with a radio they soldered.", "short": "A radio you made", "details": "Ages 14 to 18, 8 lessons", "url": "https://example.com", "button": "See the course" },
+    { "name": "The Kite Lab", "text": "Lift, drag and a windy hill.", "short": "Lift, drag, a windy hill", "details": "Ages 10 to 13, 4 lessons", "url": "https://example.com", "button": "See the course" },
+    { "name": "Exam Calm", "text": "A month of short, steady preparation.", "short": "Short, steady preparation", "details": "Ages 17 to 18, 4 weeks", "url": "https://example.com", "button": "See the course" },
+    { "name": "Kitchen Experiments", "text": "Thirty safe experiments with what is already at home.", "short": "Thirty experiments at home", "details": "Free worksheets", "url": "https://example.com", "button": "Download" },
+    { "name": "Night Sky Club", "text": "One telescope, one roof, every clear Friday.", "short": "Every clear Friday", "details": "All ages", "url": "https://example.com", "button": "Join" },
+    { "name": "Ask Me Why", "text": "Two-minute videos that answer students' questions.", "short": "Answers in two minutes", "details": "120 videos", "url": "https://example.com", "button": "Watch" },
+    { "name": "Numbers for Parents", "text": "How to help with homework without doing it.", "short": "Help without doing it", "details": "Evening workshop", "url": "https://example.com", "button": "See the course" },
+    { "name": "Teacher's Box", "text": "My slides, tests and mistakes, free to reuse.", "short": "Slides, tests and mistakes", "details": "Free materials", "url": "https://example.com", "button": "Download" }
+  ]
+}

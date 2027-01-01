@@ -1,0 +1,17 @@
+{
+  "profession": "designer",
+  "tagline": "Brands, products and a few posters",
+  "phone": "+1 555 0100",
+  "links": [{ "label": "Instagram", "url": "https://www.instagram.com" }],
+  "works": [
+    { "name": "Halva", "text": "A full identity for a third-generation sweet shop, from the sign to the sticky paper.", "short": "A sweet shop's new face", "details": "Identity, packaging", "url": "https://example.com", "button": "Behance" },
+    { "name": "Tram 9", "text": "Signs and maps that got a whole district to the right platform.", "short": "Signs for a tram line", "details": "Wayfinding, print", "url": "https://example.com" },
+    { "name": "Quiet Bank", "text": "A banking app redesigned around the three things people open it for.", "short": "Banking in three taps", "details": "Product design, research", "url": "https://example.com" },
+    { "name": "Salt Festival", "text": "Posters, tickets and a stage for ten nights of music by the sea.", "short": "Ten nights by the sea", "details": "Art direction, motion", "url": "https://example.com", "button": "Behance" },
+    { "name": "Mono Grotesk", "text": "A typeface with a straight back and warm corners, in nine weights.", "short": "A typeface with warm corners", "details": "Type design", "url": "https://example.com", "button": "Try it" },
+    { "name": "Kiosk", "text": "A design system that lets four teams ship one product.", "short": "One system, four teams", "details": "Design systems, Figma", "url": "https://example.com" },
+    { "name": "Lighthouse", "text": "A children's museum guide that folds into a lighthouse.", "short": "A guide that folds", "details": "Editorial, paper", "url": "https://example.com" },
+    { "name": "Still", "text": "Labels for a winery that prints the weather of each harvest.", "short": "Weather on a label", "details": "Packaging", "url": "https://example.com" },
+    { "name": "Ninety Days", "text": "One poster a day for three months, all from two colours.", "short": "Two colours, ninety posters", "details": "Posters, self-initiated", "url": "https://example.com" }
+  ]
+}

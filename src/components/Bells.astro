@@ -1,6 +1,7 @@
 ---
 import CopyEmail from "./CopyEmail.astro";
-import { contacts, site, t } from "../lib/apps";
+import { open } from "../lib/apps";
+const { contacts, site, t } = open(Astro.url);
 /** Doors with a fixed board have room for `most` bells. The others go below the building. */
 interface Props { most?: number; rest?: boolean }
 const { most = 99, rest = false } = Astro.props;

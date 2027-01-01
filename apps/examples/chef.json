@@ -1,0 +1,17 @@
+{
+  "profession": "chef",
+  "tagline": "Fire, fish and good bread",
+  "phone": "+1 555 0100",
+  "links": [{ "label": "Instagram", "url": "https://www.instagram.com" }],
+  "works": [
+    { "name": "Burnt Leek", "text": "A whole leek cooked black, opened at the table, with almond and orange.", "short": "Black outside, sweet inside", "details": "Starter, winter", "url": "https://example.com", "button": "See the recipe" },
+    { "name": "Octopus, Slowly", "text": "Six hours in its own juice and two minutes on the fire.", "short": "Six hours, two minutes", "details": "Main, all year", "url": "https://example.com", "button": "See the recipe" },
+    { "name": "Tomato Water", "text": "Everything good about August, in a clear glass.", "short": "August in a glass", "details": "Starter, summer", "url": "https://example.com", "button": "See the recipe" },
+    { "name": "Fire Bread", "text": "A 48-hour dough baked straight on the coals.", "short": "Bread from the coals", "details": "With every table", "url": "https://example.com", "button": "See the recipe" },
+    { "name": "Lamb Neck", "text": "The cheapest cut, treated like the best one.", "short": "The best cheap cut", "details": "Main, autumn", "url": "https://example.com", "button": "See the recipe" },
+    { "name": "Burnt Milk", "text": "My grandmother's pudding, a little more burnt.", "short": "Grandmother's, more burnt", "details": "Dessert, all year", "url": "https://example.com", "button": "See the recipe" },
+    { "name": "Sea Fennel Pickle", "text": "Picked on the cliff, eaten with everything.", "short": "From the cliff", "details": "Pantry", "url": "https://example.com", "button": "See the recipe" },
+    { "name": "Fig Leaf Ice Cream", "text": "Tastes of coconut. Contains no coconut.", "short": "No coconut, honestly", "details": "Dessert, summer", "url": "https://example.com", "button": "See the recipe" },
+    { "name": "Staff Rice", "text": "What we eat at five, now on the menu by demand.", "short": "What the kitchen eats", "details": "Main, all year", "url": "https://example.com", "button": "See the recipe" }
+  ]
+}

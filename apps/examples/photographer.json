@@ -1,0 +1,17 @@
+{
+  "profession": "photographer",
+  "tagline": "People, harbours and early mornings",
+  "phone": "+1 555 0100",
+  "links": [{ "label": "Instagram", "url": "https://www.instagram.com" }],
+  "works": [
+    { "name": "First Boat", "text": "Forty mornings with the last fishing crew of a small harbour.", "short": "Forty mornings at sea", "details": "35 mm film, 2026", "url": "https://example.com", "button": "See the series" },
+    { "name": "Night Shift", "text": "Bakers, nurses and drivers, photographed at four in the morning.", "short": "Awake at four", "details": "Digital, 2025", "url": "https://example.com", "button": "See the series" },
+    { "name": "Salt Lake", "text": "A white summer where the only colour is people.", "short": "A white summer", "details": "Medium format, 2025", "url": "https://example.com", "button": "See the series" },
+    { "name": "Backstage", "text": "Two minutes before the curtain, in eleven theatres.", "short": "Before the curtain", "details": "35 mm film, 2024", "url": "https://example.com", "button": "See the series" },
+    { "name": "Grandmothers", "text": "Portraits in the chair each of them would not give up.", "short": "Portraits in one chair", "details": "Medium format, 2024", "url": "https://example.com", "button": "See the series" },
+    { "name": "Wedding, Uninvited", "text": "Real celebrations from the edge of the dance floor.", "short": "From the dance floor's edge", "details": "Digital, 2023", "url": "https://example.com", "button": "See the series" },
+    { "name": "Platform 2", "text": "One bench, one year, every kind of goodbye.", "short": "One bench, one year", "details": "35 mm film, 2023", "url": "https://example.com", "button": "See the series" },
+    { "name": "Greenhouse", "text": "Plants that outgrew the buildings made for them.", "short": "Plants that won", "details": "Digital, 2022", "url": "https://example.com", "button": "See the series" },
+    { "name": "Fog", "text": "Seven bridges on the seven days you could not see them.", "short": "Seven hidden bridges", "details": "Large format, 2022", "url": "https://example.com", "button": "See the series" }
+  ]
+}

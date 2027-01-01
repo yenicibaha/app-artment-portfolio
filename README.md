@@ -1,12 +1,20 @@
 <h1 align="center">app-artman</h1>
 
-<p align="center"><b>A link in bio for people who ship apps.</b><br>Every app gets a flat in your building. Scroll, and a bird flies up to the windows and shows them one by one. Made for phones.</p>
+<p align="center"><b>A link in bio for people who make things.</b><br>Every app, photo series, song or dish gets a flat in your building. Scroll, and a bird flies up to the windows and shows them one by one. Made for phones.</p>
 
 <p align="center"><a href="https://baha.is-a.dev/app-artman/"><b>Try it in the studio</b></a> · <a href="https://github.com/new?template_name=app-artman&template_owner=yenicibaha"><b>Use this template</b></a> · <a href="#make-it-yours">Make it yours</a></p>
 
 <p align="center"><img src="docs/demo.gif" width="720" alt="Three phones. Birds fly past a skyscraper, a brick street and a gothic canal house, and the windows show apps"></p>
 
-You answer a few questions and paste links to your apps. Names, icons and descriptions are filled in for you.
+You answer a few questions and paste links to your work. Names, pictures and descriptions are filled in for you.
+
+## Not only for developers
+
+Choose what you do, and the building speaks your language: “9 dishes, one building” with a “See the recipe” button, or “9 releases” with “Listen”.
+
+[Developer](https://baha.is-a.dev/app-artman/designs/giant/) · [Designer](https://baha.is-a.dev/app-artman/for/designer/giant/) · [Photographer](https://baha.is-a.dev/app-artman/for/photographer/gothic/) · [Architect](https://baha.is-a.dev/app-artman/for/architect/tower/) · [Musician](https://baha.is-a.dev/app-artman/for/musician/casement/) · [Writer](https://baha.is-a.dev/app-artman/for/writer/street/) · [Chef](https://baha.is-a.dev/app-artman/for/chef/giant/) · [Teacher](https://baha.is-a.dev/app-artman/for/teacher/tower/) · [Maker](https://baha.is-a.dev/app-artman/for/maker/brick/) · [Consultant](https://baha.is-a.dev/app-artman/for/consultant/shutters/)
+
+A filled file for each is in [`apps/examples`](apps/examples). Do something else? Use `"profession": "other"` and name your work with `"words"`.
 
 ## Quick start
 
@@ -18,7 +26,7 @@ npm run setup
 npm run dev
 ```
 
-`setup` asks for your name, your links, a building and your apps. Paste an App Store, Google Play, GitHub or website link, check what it found, and press Enter.
+`setup` asks what you do, your name, your links, a building and your work. Paste a link to a shop, Spotify, Behance, the App Store, GitHub or your own page, check what it found, and press Enter.
 
 ## Pick a building
 
@@ -49,6 +57,7 @@ npm run style -- casement bird=parrot windows=shutters tone=aa2244
 | `windows` | `glass`, `leaded`, `shutters`, `screens`, `blinds`, `curtains` |
 | `tone` | Colour of the windows |
 | `wall` | Colour of the walls |
+| `profession` | Changes the words, such as `chef` |
 | `music` | A track from [`music/tracks.json`](music/tracks.json), or `off` for no music button |
 
 The first five buildings have a bird. One per floor and Green shutters have windows to choose, without a bird or music. Line drawing and Plain list have neither.
@@ -59,24 +68,24 @@ The first five buildings have a bird. One per floor and Green shutters have wind
 npm run music -- ~/Music/my-song.mp3
 ```
 
-If you have more apps than windows, the rest are linked at the end of the page.
+If you have more to show than windows, the rest are linked at the end of the page.
 
 ## Make it yours
 
-Add an app later:
+Add one more later:
 
 ```bash
 npm run add -- https://apps.apple.com/app/your-app/id123456789
 ```
 
-Everything is saved in [`apps/apps.json`](apps/apps.json), and you can edit it by hand. An app looks like this. Only `name`, `text` and `url` are required:
+Everything is saved in [`apps/apps.json`](apps/apps.json), and you can edit it by hand. One entry of the list `works` (or `apps`, both names work) looks like this. Only `name`, `text` and `url` are required:
 
 ```json
 {
   "name": "Tidepool",
   "text": "A shared calendar that finds the hour everyone is free.",
   "short": "Finds the free hour",
-  "tech": "TypeScript, React",
+  "details": "TypeScript, React",
   "url": "https://tidepool.example",
   "button": "App Store",
   "icon": "tidepool.png",
@@ -86,16 +95,20 @@ Everything is saved in [`apps/apps.json`](apps/apps.json), and you can edit it b
 }
 ```
 
-- **Order matters.** The first app lives at the top.
+- **Order matters.** The first one lives at the top.
+- **`details`** is the small line: what it is built with, the year, the size, the material.
+- **`button`** is optional. Known shops and sites name themselves.
 - **Pictures** go in `apps/images/`. Big windows show `image` first, then `inside`. About 2048 × 1000 pixels works best.
-- **No pictures yet?** An icon and a cover are drawn for every app that has none.
+- **No pictures yet?** An icon and a cover are drawn for everything that has none.
 
 | Setting | What it does |
 |---|---|
+| `"profession"` | `developer`, `designer`, `photographer`, `architect`, `musician`, `writer`, `chef`, `teacher`, `maker`, `consultant` or `other` |
+| `"words"` | Your own words: `{ "one": "garden", "many": "gardens", "button": "Visit" }` |
 | `"building"` | The name on the building |
 | `"tagline"` | One line under it |
 | `"email"` | Visitors copy it with a tap |
-| `"github"`, `"links"` | Your bells at the door |
+| `"phone"`, `"github"`, `"links"` | Your bells at the door |
 | `"language"` | `en` or `tr`. Add yours in `src/lib/labels.ts` |
 | `"bird"` | A name, or `{ "kind": "robin", "body": "#e8602a" }` |
 | `"windows"` | A name, or `{ "kind": "shutters", "color": "#aa2244" }` |
@@ -116,8 +129,9 @@ Your share picture, sitemap and search engine data are made from the same file.
 
 ## Good to know
 
-- Your apps are plain HTML links, so search engines and screen readers get them without the 3D.
+- Your work is plain HTML links, so search engines and screen readers get them without the 3D.
 - Visitors who ask their device for less motion get still scenes, and every page works without WebGL.
+- While the building loads, visitors see an empty page with a loading sign, never half a page.
 - Tap a window to open or close it. The dark flats react too.
 
 Built with [Astro](https://astro.build) and [three.js](https://threejs.org).

@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import { DESIGNS } from "./src/lib/designs.mjs";
+import { PROFESSIONS } from "./src/lib/professions.mjs";
 
 const config = JSON.parse(readFileSync(new URL("./apps/apps.json", import.meta.url), "utf8")), gallery = config.gallery === true;
 const design = config.design ?? "tower", file = (id) => fileURLToPath(new URL(`./src/designs/${id}/Design.astro`, import.meta.url));
@@ -20,7 +21,10 @@ const building = {
     "astro:config:setup"({ injectRoute, updateConfig }) {
       const studio = fileURLToPath(new URL("./src/components/Studio.astro", import.meta.url));
       updateConfig({ vite: { resolve: { alias: { "#design": gallery ? studio : file(design) } } } });
-      if (gallery) for (const { id } of DESIGNS) injectRoute({ pattern: `/designs/${id}/`, entrypoint: file(id) });
+      if (gallery) for (const { id } of DESIGNS) {
+        injectRoute({ pattern: `/designs/${id}/`, entrypoint: file(id) });
+        for (const p of PROFESSIONS) if (existsSync(new URL(`./apps/examples/${p.id}.json`, import.meta.url))) injectRoute({ pattern: `/for/${p.id}/${id}/`, entrypoint: file(id) });
+      }
     },
     "astro:server:setup"({ server }) {
       server.middlewares.use((req, res, next) => {
@@ -38,5 +42,5 @@ export default defineConfig({
   site: process.env.SITE || "https://example.com",
   base: process.env.BASE || "/",
   ...(gallery && { redirects: { "/designs": `${(process.env.BASE || "").replace(/\/$/, "")}/` } }),
-  integrations: [building, sitemap({ filter: (page) => !page.includes("/designs/") })],
+  integrations: [building, sitemap({ filter: (page) => !/\/(designs|for)\//.test(page) })],
 });

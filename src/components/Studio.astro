@@ -4,21 +4,26 @@ import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
 import { at, tracks } from "../lib/apps";
+import { PROFESSIONS } from "../lib/professions.mjs";
 import { BIRDS, DESIGNS, WINDOWS } from "../lib/designs.mjs";
+const samples = Object.keys(import.meta.glob("../../apps/examples/*.json")).map((p) => /(\w+)\.json$/.exec(p)![1]), trades = PROFESSIONS.filter((p) => p.id === "developer" || samples.includes(p.id));
 const shots = import.meta.glob<{ default: ImageMetadata }>("../../docs/designs/*.jpg", { eager: true }), REPO = "https://github.com/yenicibaha/app-artman";
 ---
 
-<Layout title="app-artman – a link in bio for people who ship apps" text="A free template that gives every app you made a flat in your own 3D building. Pick the building, the bird, the windows and the music.">
+<Layout title="app-artman – a link in bio where your work gets a building" text="A free template that gives every app, photo series, song or dish you made a flat in your own 3D building. Pick the building, the bird, the windows and the music.">
   <main>
     <header>
       <h1>app-artman</h1>
-      <p class="lead">A link in bio for people who ship apps. Every app gets a flat in your building, and a bird flies up to show them one by one.</p>
+      <p class="lead">A link in bio for people who make things. Everything you made gets a flat in your building, and a bird flies up to show them one by one.</p>
       <p class="acts"><a class="use" href={`${REPO}#quick-start`}>Use it on GitHub</a><a href="#about">How it works</a></p>
     </header>
 
     <div class="studio">
-      <div class="stage"><iframe title="Preview" data-base={at("/designs/")}></iframe><a class="full" target="_blank" rel="noopener">Open full screen</a></div>
+      <div class="stage"><iframe title="Preview" data-base={at("/")}></iframe><a class="full" target="_blank" rel="noopener">Open full screen</a></div>
       <form>
+        <fieldset><legend>What do you do?</legend>
+          <div class="chips">{trades.map((p, i) => <label><input type="radio" name="profession" value={p.id} checked={i === 0} /><span>{p.name}</span></label>)}</div>
+        </fieldset>
         <fieldset class="buildings"><legend>Building</legend>
           {DESIGNS.map((d, i) => { const shot = shots[`../../docs/designs/${d.id}.jpg`]?.default; return (
             <label title={d.text}><input type="radio" name="design" value={d.id} checked={i === 0} data-bird={d.bird} data-windows={d.windows} data-wall={d.wall ? "" : undefined} />{shot && <Image src={shot} alt="" widths={[110, 220]} sizes="90px" loading="eager" />}<span>{d.name}</span></label>
@@ -52,10 +57,10 @@ const shots = import.meta.glob<{ default: ImageMetadata }>("../../docs/designs/*
       <h2>How it works</h2>
       <ol>
         <li><strong>Get your copy.</strong> Press “Use this template” on GitHub and run <code>npm install</code>.</li>
-        <li><strong>Answer a few questions.</strong> <code>npm run setup</code> asks for your name and the links to your apps. It fills in names, icons and descriptions from the App Store, GitHub or your website.</li>
+        <li><strong>Answer a few questions.</strong> <code>npm run setup</code> asks what you do, your name and the links to your work. It fills in names, pictures and descriptions from the App Store, GitHub, Spotify, a shop or your own website.</li>
         <li><strong>Put it online.</strong> GitHub Pages, Cloudflare, Netlify and Vercel all work.</li>
       </ol>
-      <p>It is free and open source, and made for phones first. Visitors without 3D get a plain list of your apps. Settings, pictures and hosting are explained on GitHub.</p>
+      <p>It is free and open source, and made for phones first. Visitors without 3D get a plain list of your work. Settings, pictures and hosting are explained on GitHub.</p>
       <p class="acts"><a class="use" href={REPO}>Read more on GitHub</a></p>
     </section>
   </main>
@@ -82,14 +87,14 @@ const shots = import.meta.glob<{ default: ImageMetadata }>("../../docs/designs/*
     for (const k of ["bird", "windows"]) if (own[k] && value(k) !== own[k]) q.set(k, value(k));
     for (const k of COLORS) if (touched.has(k) && !field(k).closest("fieldset")!.hidden && !field(k).closest("label")!.hidden) q.set(k, value(k));
     if (own.bird && touched.has("music") && value("music") !== "own") q.set("music", value("music"));
-    const words = [d.value, ...[...q].map(([k, v]) => `${k}=${v.replace("#", "")}`)]; code.textContent = `npm run style -- ${words.join(" ")}`;
-    const page = `${frame.dataset.base}${d.value}/`, query = q.toString(); full.href = page + (query && `?${query}`);
+    const job = value("profession"), words = [d.value, ...(job === "developer" ? [] : [`profession=${job}`]), ...[...q].map(([k, v]) => `${k}=${v.replace("#", "")}`)]; code.textContent = `npm run style -- ${words.join(" ")}`;
+    const page = `${frame.dataset.base}${job === "developer" ? "designs" : `for/${job}`}/${d.value}/`, query = q.toString(); full.href = page + (query && `?${query}`);
     clearTimeout(timer); timer = window.setTimeout(() => { q.set("embed", "1"); if (touched.size) q.set("at", "1"); frame.contentWindow!.location.replace(`${page}?${q}`); }, wait);
   }
   form.addEventListener("change", (e) => {
     const t = e.target as HTMLInputElement;
     if (t === upload) { song = t.files?.[0]; if (song) frame.contentWindow!.postMessage({ type: "song", file: song }, location.origin); return; }
-    if (t.name === "design") { show(); return; }
+    if (t.name === "design" || t.name === "profession") { show(); return; }
     touched.add(t.name);
     if (t.name === "music" && t.value === "own") { settle(); upload.click(); return; }
     show();
