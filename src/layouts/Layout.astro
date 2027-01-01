@@ -36,7 +36,8 @@ const schema = {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#05071a" />
     {index && !site.gallery && <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, "\\u003c")} />}
-    {site.gallery && <script is:inline>if (/[?&]embed/.test(location.search)) document.documentElement.classList.add("embed");</script>}
+    {site.gallery && <script is:inline>if (/[?&]embed/.test(location.search)) document.documentElement.classList.add("embed", ...(/[?&]at=/.test(location.search) ? [] : ["far"]));</script>}
   </head>
-  <body><slot /></body>
+  <body><slot />
+    {site.gallery && <script>import "../scripts/far";</script>}</body>
 </html>

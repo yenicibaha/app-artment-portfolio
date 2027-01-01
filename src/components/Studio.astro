@@ -12,13 +12,12 @@ const shots = import.meta.glob<{ default: ImageMetadata }>("../../docs/designs/*
 
 <Layout title="app-artment – a portfolio where your work gets a building" text="A free template that gives every app, photo series, song or dish you made a flat in your own 3D building. Pick the building, the bird, the windows and the music.">
   <main>
-    <header>
-      <h1>app-artment</h1>
-      <p class="lead">A portfolio and link in bio for people who make things. Everything you made gets a flat in your building, and a bird flies up to show them one by one.</p>
-      <p class="acts"><a class="use" href={`${REPO}#quick-start`}>Use it on GitHub</a><a href="#about">How it works</a></p>
-    </header>
-
     <div class="studio">
+      <header>
+        <h1>app-artment</h1>
+        <p class="lead">A portfolio and link in bio for people who make things. Everything you made gets a flat in your building, and a bird flies up to show them one by one.</p>
+        <p class="acts"><a class="use" href={`${REPO}#quick-start`}>Use it on GitHub</a><a href="#about">How it works</a></p>
+      </header>
       <div class="stage"><iframe title="Preview" data-base={at("/")}></iframe><a class="full" target="_blank" rel="noopener">Open full screen</a></div>
       <form>
         <fieldset><legend>What do you do?</legend>
@@ -82,14 +81,14 @@ const shots = import.meta.glob<{ default: ImageMetadata }>("../../docs/designs/*
     form.querySelector<HTMLElement>(".songs .note")!.hidden = value("music") !== "own";
     return d;
   }
-  function show(wait = 0) {
+  function show(wait = 0, close = false) {
     const d = settle(), q = new URLSearchParams(), own = { bird: d.dataset.bird, windows: d.dataset.windows } as Record<string, string | undefined>;
     for (const k of ["bird", "windows"]) if (own[k] && value(k) !== own[k]) q.set(k, value(k));
     for (const k of COLORS) if (touched.has(k) && !field(k).closest("fieldset")!.hidden && !field(k).closest("label")!.hidden) q.set(k, value(k));
     if (own.bird && touched.has("music") && value("music") !== "own") q.set("music", value("music"));
     const job = value("profession"), words = [d.value, ...(job === "developer" ? [] : [`profession=${job}`]), ...[...q].map(([k, v]) => `${k}=${v.replace("#", "")}`)]; code.textContent = `npm run style -- ${words.join(" ")}`;
     const page = `${frame.dataset.base}${job === "developer" ? "designs" : `for/${job}`}/${d.value}/`, query = q.toString(); full.href = page + (query && `?${query}`);
-    clearTimeout(timer); timer = window.setTimeout(() => { q.set("embed", "1"); if (touched.size) q.set("at", "1"); frame.contentWindow!.location.replace(`${page}?${q}`); }, wait);
+    clearTimeout(timer); timer = window.setTimeout(() => { q.set("embed", "1"); if (close) q.set("at", "1"); frame.contentWindow!.location.replace(`${page}?${q}`); }, wait);
   }
   form.addEventListener("change", (e) => {
     const t = e.target as HTMLInputElement;
@@ -97,9 +96,9 @@ const shots = import.meta.glob<{ default: ImageMetadata }>("../../docs/designs/*
     if (t.name === "design" || t.name === "profession") { show(); return; }
     touched.add(t.name);
     if (t.name === "music" && t.value === "own") { settle(); upload.click(); return; }
-    show();
+    show(0, t.name === "bird" || t.name === "windows");
   });
-  form.addEventListener("input", (e) => { const t = e.target as HTMLInputElement; if (t.type === "color") { touched.add(t.name); show(300); } });
+  form.addEventListener("input", (e) => { const t = e.target as HTMLInputElement; if (t.type === "color") { touched.add(t.name); show(300, t.name !== "wall"); } });
   form.addEventListener("reset", () => { touched.clear(); song = undefined; setTimeout(show); });
   frame.addEventListener("load", () => { if (song && value("music") === "own") frame.contentWindow!.postMessage({ type: "song", file: song }, location.origin); });
   copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(code.textContent!); copy.textContent = "Copied"; } catch { getSelection()!.selectAllChildren(code); } setTimeout(() => (copy.textContent = "Copy"), 1800); });
@@ -107,7 +106,7 @@ const shots = import.meta.glob<{ default: ImageMetadata }>("../../docs/designs/*
 </script>
 
 <style>
-  main { max-width: 1240px; margin: 0 auto; padding: 36px 20px 72px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 16px 20px 72px; }
   h1 { font-size: clamp(44px, 9vw, 88px); line-height: 0.95; letter-spacing: -0.02em; margin-bottom: 14px; }
   h2 { font-size: 34px; line-height: 1.1; margin-bottom: 14px; }
   .lead { max-width: 33em; font-size: 20px; line-height: 1.4; }
@@ -115,6 +114,8 @@ const shots = import.meta.glob<{ default: ImageMetadata }>("../../docs/designs/*
   .use { padding: 12px 18px; border-radius: 11px; background: var(--accent); color: #23130a; font-weight: 700; text-decoration: none; }
   .use:hover { background: #ffe8c4; }
   .studio { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 40px; align-items: start; }
+  /* The building stands beside the title, so that all of it is seen without scrolling. */
+  @media (min-width: 761px) { .studio { grid-template-rows: auto 1fr; gap: 0 40px; } .studio > header, .studio > form { grid-column: 2; } .stage { grid-column: 1; grid-row: 1 / 3; } }
   .stage { position: sticky; top: 16px; }
   iframe { display: block; width: 100%; height: min(780px, calc(100vh - 76px)); border: 1px solid var(--line); border-radius: 22px; background: #05071a; }
   .full { display: inline-block; padding: 10px 2px; font-size: 15px; }

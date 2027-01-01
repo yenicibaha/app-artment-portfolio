@@ -24,9 +24,11 @@ export function fly(create: (stage: Stage & any) => Scene) {
   const show = () => { if (canvas.classList.contains("ready")) { root.classList.remove("loading"); seen.disconnect(); } }, seen = new MutationObserver(show);
   seen.observe(canvas, { attributeFilter: ["class"] }); show();
 
-  let step = 1, now = -2, trip = 0;
+  let step = 1, now = -2, trip = 0, far = root.classList.contains("far"); // the preview of the demo starts with the whole building
   const last = items.length + 1, FLY = 2400, REST = 5200, where = () => scrollY / step;
   const update = () => {
+    if (far && !trip && where() < 0.03) return scene.jump(last);
+    if (far) { far = false; root.classList.remove("far"); }
     const u = Math.min(last, Math.max(0, where())), near = Math.round(u), k = Math.abs(u - near) < 0.34 ? near : -1;
     still ? scene.jump(near) : scene.fly(u);
     root.classList.toggle("away", u > 0.3);
@@ -37,7 +39,7 @@ export function fly(create: (stage: Stage & any) => Scene) {
     const tab = tabs[k - 1]; if (tab) tab.parentElement!.scrollTo({ left: tab.offsetLeft - innerWidth / 2 + tab.offsetWidth / 2, behavior: still ? "instant" : "smooth" });
   };
   const measure = () => { step = items[0].offsetHeight; scene.resize(); update(); };
-  scene.start(); measure(); scene.jump(Math.min(last, where()));
+  scene.start(); measure(); if (!far) scene.jump(Math.min(last, where()));
   addEventListener("scroll", update, { passive: true });
   // Phones resize the window when their address bar hides: only a new width counts there.
   let wide = innerWidth;
