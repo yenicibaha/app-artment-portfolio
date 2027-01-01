@@ -13,6 +13,5 @@ button { font: inherit; }
 
 /* The preview of the demo, seen from across the street (scripts/far.ts) */
 .far body:not(:has(.city)) { overflow: hidden; height: 100vh; }
-.far .row > main { position: fixed !important; filter: brightness(0.3) saturate(0.6); }
 .far .near { position: fixed; z-index: 3; left: 50%; bottom: 12px; transform: translateX(-50%); padding: 10px 18px; border: 0; border-radius: 11px; background: var(--accent, #ffd9a0); color: #23130a; font: inherit; font-weight: 700; cursor: pointer; }
 .far .street:has(> main), .far .sheet { min-height: 100vh; }
