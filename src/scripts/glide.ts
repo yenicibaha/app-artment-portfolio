@@ -80,7 +80,7 @@ export function createGlide({ canvas, still, style, onEmpty, renderer, scene, ca
 
     sharp.update(Math.round(target) - 1, cam > last - 0.5);
     state.forEach((h, i) => {
-      const at = wing > i + 1 - 0.36 && sharp.has(i); h.open = damp(h.open, at !== h.flipped ? 1 : 0, covers[i] ? 2.8 : 1.9, dt); if (h.open > 0.998) h.open = 1; if (h.open < 0.001) h.open = 0;
+      const at = wing > i + 1 - 0.36 && sharp.has(i); h.open = damp(h.open, at !== h.flipped ? 1 : 0, covers[i] ? 2.8 : 1.9, dt); if (!shown && target > last - 0.5) h.open = +at; if (h.open > 0.998) h.open = 1; if (h.open < 0.001) h.open = 0;
       const u = windows[i].uniforms, cover = covers[i]; if (cover) { cover.set(h.open); u.open.value = 1; } else u.open.value = h.open;
       // Cover first, then a look inside the app, and back.
       if (Math.abs(target - i - 1) < 0.5 && h.open > 0.96 && !still) h.since += dt; else if (Math.abs(target - i - 1) >= 0.5) h.since = 0;
@@ -88,7 +88,8 @@ export function createGlide({ canvas, still, style, onEmpty, renderer, scene, ca
       u.turn.value = damp(u.turn.value, h.since % 6 > 2.4 ? 1 : 0, 3.2, dt);
     });
     renderer.render(scene, camera);
-    if (ready() && !shown) { shown = true; canvas.classList.add("ready"); }
+    // Seen from afar, the building appears with all its pictures in place.
+    if (ready() && !shown && (target < last - 0.5 || homes.every((_, i) => sharp.has(i)))) { shown = true; canvas.classList.add("ready"); }
   }
 
   const ray = new Raycaster(), spot = new Vector2();
