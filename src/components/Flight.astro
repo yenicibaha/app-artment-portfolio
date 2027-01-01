@@ -31,7 +31,7 @@ const count = t.count(apps.length);
   <main class:list={["street", { beside }]}>
     <section class="start">
       <p class="name">{count}, {beside ? t.one : t.street}</p>
-      <h1>{site.building}</h1>
+      <h1>{site.building.split(" ").map((w) => <><span class="word">{w}</span>{" "}</>)}</h1>
       {site.tagline && <p class="lead">{site.tagline}</p>}
       <button type="button" class="play big">{stork && !site.gallery ? t.flyStork : t.flyBird}</button>
       <p class="or">{t.scroll}</p>
@@ -71,6 +71,7 @@ const count = t.count(apps.length);
 </Layout>
 
 <style>
+  .word { display: inline-block; }
   /* On html, not body: a body background would cover the canvas behind the page. */
   :global(html:has(.city)) { background: var(--night, linear-gradient(#05071a, #1a1c45 55%, #3a2850 80%, #0b0c1d)) fixed; }
   .city { position: fixed; inset: 0; z-index: -1; display: none; width: 100%; height: 100lvh; opacity: 0; transition: opacity 0.8s; }

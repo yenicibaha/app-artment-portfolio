@@ -21,7 +21,7 @@ const save = async (data) => { await copyFile(FILE, BACKUP); await writeFile(FIL
 // ---- looking an app up by its link
 const web = (link) => (/^https?:\/\//i.test(link) ? link : `https://${link}`);
 async function get(url, headers = {}) {
-  const answer = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; app-artman)", ...headers }, signal: AbortSignal.timeout(12000) });
+  const answer = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; app-artment)", ...headers }, signal: AbortSignal.timeout(12000) });
   if (!answer.ok) throw new Error(`${new URL(url).hostname} answered ${answer.status}`);
   return answer;
 }
@@ -110,7 +110,7 @@ try {
     const data = await load(); data.design = d.id; await save(data); console.log(`Moved to ${d.name}.`); room(data);
   } else if (command === "style") {
     const data = await load(), d = rest[0] && !rest[0].includes("=") && pick(rest[0]); if (rest[0] && !rest[0].includes("=") && !d) throw new Error(`There is no building called "${rest[0]}".\n\n${list()}`);
-    if (!rest.length) throw new Error("Try the choices in the studio first: https://baha.is-a.dev/app-artman/");
+    if (!rest.length) throw new Error("Try the choices in the studio first: https://baha.is-a.dev/app-artment/");
     if (d) { data.design = d.id; delete data.bird; delete data.windows; delete data.wall; }
     await dress(data, rest.slice(d ? 1 : 0)); await save(data); console.log("Done. See it with: npm run dev"); room(data);
   } else if (command === "music") {

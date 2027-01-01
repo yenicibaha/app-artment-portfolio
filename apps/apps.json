@@ -1,24 +1,34 @@
 {
-  "name": "Ada Park",
-  "building": "Ada's Appartman",
-  "tagline": "Small, fast tools and a few games",
-  "email": "ada@example.com",
-  "github": "octocat",
-  "links": [{ "label": "LinkedIn", "url": "https://www.linkedin.com" }],
+  "name": "Baha Yenici",
+  "building": "Baha's App-artment",
+  "tagline": "Mobile apps, websites and games",
+  "email": "yenicibaha@gmail.com",
+  "github": "yenicibaha",
+  "links": [
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/bahayenici"
+    }
+  ],
   "language": "en",
   "design": "giant",
   "music": true,
   "gallery": true,
-  "plate": { "text": "HELLO 42", "country": "DEV" },
+  "plate": {
+    "text": "35 YNC 45",
+    "country": "TR"
+  },
   "apps": [
-    { "name": "Tidepool", "text": "A shared calendar that finds the hour everyone is free.", "short": "Finds the free hour", "tech": "TypeScript, React", "url": "https://example.com" },
-    { "name": "Night Bus", "text": "Live departures for the last ride home, readable in the rain.", "short": "The last ride home", "tech": "Flutter, Firebase", "url": "https://example.com", "button": "App Store" },
-    { "name": "Paper Kite", "text": "A one-button flying game where the wind follows the music.", "short": "Fly with the music", "tech": "Unity, C#", "url": "https://example.com", "button": "Play" },
-    { "name": "Last Slice", "text": "Leftover pizza near you, half price, from ten in the evening.", "short": "Pizza after ten", "tech": "React Native, Node.js", "url": "https://example.com", "button": "Google Play" },
-    { "name": "Greenhouse", "text": "Sensors, charts and one honest alarm for people who forget their plants.", "short": "An alarm for plants", "tech": "Python, MQTT", "url": "https://github.com/octocat/Hello-World" },
-    { "name": "Echo Cave", "text": "Find the way out by listening. Best with headphones.", "short": "A game for your ears", "tech": "Godot", "url": "https://example.com", "button": "Play" },
-    { "name": "Marginalia", "text": "Notes that stay attached to the sentence they were written about.", "short": "Notes in the margin", "tech": "Svelte, SQLite", "url": "https://example.com" },
-    { "name": "Postcard", "text": "One photo, one line, one friend a day.", "short": "One friend a day", "tech": "Swift", "url": "https://example.com", "button": "App Store" },
-    { "name": "Loupe", "text": "A command line tool that explains what a slow query is waiting for.", "short": "Explains slow SQL", "tech": "Rust", "url": "https://github.com/octocat/Hello-World" }
+    {"name": "Zeytin", "text": "An app that sells end-of-day food from shops in Izmir as discounted surprise bags.", "short": "Surprise bags for less", "details": "Flutter, Firebase", "url": "https://zeytin.app/indir", "button": "Download", "icon": "zeytin.png", "image": "zeytin-cover.png", "inside": "zeytin-inside.webp"},
+    {"name": "CyprusGO", "text": "City buses, intercity routes, campus shuttles and taxis in Cyprus in one app.", "short": "Every bus in Cyprus", "details": "Flutter, OpenStreetMap", "url": "https://cypgo.app/download", "button": "Download", "icon": "cyprusgo.png", "image": "cyprusgo-cover.webp", "inside": "cyprusgo-inside.webp"},
+    {"name": "Pin Person", "text": "See a famous face and pin where they were born, alone or in real-time duels.", "short": "Pin where they were born", "details": "React, Flutter, Socket.IO", "url": "https://pinperson.com", "button": "Play", "icon": "pinperson.png", "image": "pinperson-cover.png", "inside": "pinperson-inside.webp"},
+    {"name": "Know My BOO!", "text": "A quiz for two phones in 12 languages, with end-to-end encrypted live rooms.", "short": "A quiz for two phones", "details": "JavaScript, Web Crypto", "url": "https://knowmyboo.com", "button": "Play", "icon": "knowmyboo.png", "image": "knowmyboo-cover.png", "inside": "knowmyboo-inside.webp"},
+    {"name": "23.59 PARTY", "text": "A New Year's Eve party in the browser with 15 real-time multiplayer 3D games.", "short": "15 games at midnight", "details": "Node.js, three.js", "url": "https://2359.party", "button": "Play", "icon": "party.png", "image": "party-cover.png", "inside": "party-inside.webp"},
+    {"name": "BırakGez", "text": "A luggage storage marketplace: a web app, a Flutter app and the server behind both.", "short": "Leave your bags", "details": "Flutter, Node.js", "url": "https://baha.is-a.dev/birakgez/", "button": "Live demo", "icon": "birakgez.png", "image": "birakgez-cover.png", "inside": "birakgez-inside.webp"},
+    {"name": "5x5x5", "text": "A first-person horror puzzle: every door leads back into the same room.", "short": "One room, every door", "details": "TypeScript, three.js", "url": "https://baha.is-a.dev/5x5x5/", "button": "Play", "icon": "5x5x5.png", "image": "5x5x5-cover.png", "inside": "5x5x5-inside.webp"},
+    {"name": "Grandma's Couch", "text": "Grandma's ring is lost in the couch. The deeper you dig, the further back in time you go.", "short": "Dig for the ring", "details": "TypeScript, three.js", "url": "https://baha.is-a.dev/grandmascouch/", "button": "Play", "icon": "grandmas-couch.png", "image": "grandmas-couch-cover.webp", "inside": "grandmas-couch-inside.webp"},
+    {"name": "Aerhold", "text": "An online base defence game on floating islands for up to 8 players. In development.", "short": "Defend the islands", "details": "Unity 6, C#", "url": "https://github.com/yenicibaha/aerhold", "icon": "aerhold.png", "image": "aerhold-cover.webp", "inside": "aerhold-inside.webp"},
+    {"name": "SkyRidge", "text": "A physics-based party game on floating islands, made by a team of two. In development.", "short": "Slap your friends", "details": "Unity 6, C#", "url": "https://github.com/yenicibaha/skyridge", "icon": "skyridge.png", "image": "skyridge-cover.jpg", "inside": "skyridge-inside.webp"},
+    {"name": "Almost Abroad", "text": "A co-op road trip game for 1 to 4 players, with a new trip every time. In development.", "short": "A road trip for four", "details": "Godot", "url": "https://github.com/yenicibaha/almost-abroad", "icon": "almost-abroad.png", "image": "almost-abroad-cover.jpg", "inside": "almost-abroad-inside.webp"}
   ]
 }

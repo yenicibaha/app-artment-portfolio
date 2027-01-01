@@ -10,4 +10,6 @@ These files are not covered by the MIT license of the code.
 
 CC BY asks for a visible credit. The small line at the bottom left of the flying buildings is that credit; keep it while you use the models. The stork is only used where you choose it. One per floor, Green shutters, Line drawing and Plain list use no models.
 
+The demo shows the work of [Baha Yenici](https://baha.is-a.dev). The pictures in `apps/images` and the words in `apps/apps.json` are not part of the license: replace them with your own.
+
 The buildings, their pictures and everything else in this repository are MIT.

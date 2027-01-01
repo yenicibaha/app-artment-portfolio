@@ -16,7 +16,7 @@ for (const k of songs) if (!existsSync(new URL(encodeURIComponent(k), folder))) 
 
 /** Only your design ends up on your site. With "gallery": true the front page is the studio, and /designs/ has all of them. */
 const building = {
-  name: "app-artman",
+  name: "app-artment",
   hooks: {
     "astro:config:setup"({ injectRoute, updateConfig }) {
       const studio = fileURLToPath(new URL("./src/components/Studio.astro", import.meta.url));
@@ -37,7 +37,7 @@ const building = {
   },
 };
 
-// GitHub Pages fills these in by itself. Anywhere else, set SITE to your address, for example https://ada.dev
+// GitHub Pages fills these in by itself. Anywhere else, set SITE to your address, for example https://example.com
 export default defineConfig({
   site: process.env.SITE || "https://example.com",
   base: process.env.BASE || "/",

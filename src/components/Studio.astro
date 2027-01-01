@@ -7,14 +7,14 @@ import { at, tracks } from "../lib/apps";
 import { PROFESSIONS } from "../lib/professions.mjs";
 import { BIRDS, DESIGNS, WINDOWS } from "../lib/designs.mjs";
 const samples = Object.keys(import.meta.glob("../../apps/examples/*.json")).map((p) => /(\w+)\.json$/.exec(p)![1]), trades = PROFESSIONS.filter((p) => p.id === "developer" || samples.includes(p.id));
-const shots = import.meta.glob<{ default: ImageMetadata }>("../../docs/designs/*.jpg", { eager: true }), REPO = "https://github.com/yenicibaha/app-artman";
+const shots = import.meta.glob<{ default: ImageMetadata }>("../../docs/designs/*.jpg", { eager: true }), REPO = "https://github.com/yenicibaha/app-artment-portfolio";
 ---
 
-<Layout title="app-artman – a link in bio where your work gets a building" text="A free template that gives every app, photo series, song or dish you made a flat in your own 3D building. Pick the building, the bird, the windows and the music.">
+<Layout title="app-artment – a portfolio where your work gets a building" text="A free template that gives every app, photo series, song or dish you made a flat in your own 3D building. Pick the building, the bird, the windows and the music.">
   <main>
     <header>
-      <h1>app-artman</h1>
-      <p class="lead">A link in bio for people who make things. Everything you made gets a flat in your building, and a bird flies up to show them one by one.</p>
+      <h1>app-artment</h1>
+      <p class="lead">A portfolio and link in bio for people who make things. Everything you made gets a flat in your building, and a bird flies up to show them one by one.</p>
       <p class="acts"><a class="use" href={`${REPO}#quick-start`}>Use it on GitHub</a><a href="#about">How it works</a></p>
     </header>
 
@@ -26,7 +26,7 @@ const shots = import.meta.glob<{ default: ImageMetadata }>("../../docs/designs/*
         </fieldset>
         <fieldset class="buildings"><legend>Building</legend>
           {DESIGNS.map((d, i) => { const shot = shots[`../../docs/designs/${d.id}.jpg`]?.default; return (
-            <label title={d.text}><input type="radio" name="design" value={d.id} checked={i === 0} data-bird={d.bird} data-windows={d.windows} data-wall={d.wall ? "" : undefined} />{shot && <Image src={shot} alt="" widths={[110, 220]} sizes="90px" loading="eager" />}<span>{d.name}</span></label>
+            <label title={d.text}><input type="radio" name="design" value={d.id} checked={i === 0} data-bird={d.bird} data-windows={d.windows} data-wall={d.wall ? "" : undefined} />{shot && <Image src={shot} alt="" widths={[200, 400, 600]} sizes="(min-width: 1000px) 190px, 30vw" loading="eager" />}<span>{d.name}</span></label>
           ); })}
         </fieldset>
         <fieldset data-needs="bird"><legend>Bird</legend>
@@ -123,8 +123,8 @@ const shots = import.meta.glob<{ default: ImageMetadata }>("../../docs/designs/*
   legend { padding: 0; margin-bottom: 10px; font-size: 20px; font-weight: 700; }
   [hidden] { display: none !important; }
   input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .buildings { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px 10px; }
-  @media (min-width: 1000px) { .buildings { grid-template-columns: repeat(9, minmax(0, 1fr)); } .buildings legend { grid-column: 1 / -1; } }
+  .buildings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
+  @media (min-width: 1000px) { .buildings { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
   .buildings label { position: relative; cursor: pointer; font-size: 14px; line-height: 1.2; }
   .buildings img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; margin-bottom: 6px; border-radius: 10px; outline: 2px solid transparent; outline-offset: 2px; }
   .buildings input:checked + img { outline-color: var(--accent); }

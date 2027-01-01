@@ -1,8 +1,8 @@
-<h1 align="center">app-artman</h1>
+<h1 align="center">app-artment portfolio</h1>
 
-<p align="center"><b>A link in bio for people who make things.</b><br>Every app, photo series, song or dish gets a flat in your building. Scroll, and a bird flies up to the windows and shows them one by one. Made for phones.</p>
+<p align="center"><b>A portfolio and link in bio where your work lives in a building.</b><br>Every app, photo series, song or dish gets a flat in your building. Scroll, and a bird flies up to the windows and shows them one by one. Made for phones.</p>
 
-<p align="center"><a href="https://baha.is-a.dev/app-artman/"><b>Try it in the studio</b></a> · <a href="https://github.com/new?template_name=app-artman&template_owner=yenicibaha"><b>Use this template</b></a> · <a href="#make-it-yours">Make it yours</a></p>
+<p align="center"><a href="https://baha.is-a.dev/app-artment/"><b>Try it in the studio</b></a> · <a href="https://github.com/new?template_name=app-artment-portfolio&template_owner=yenicibaha"><b>Use this template</b></a> · <a href="#make-it-yours">Make it yours</a></p>
 
 <p align="center"><img src="docs/demo.gif" width="720" alt="Three phones. Birds fly past a skyscraper, a brick street and a gothic canal house, and the windows show apps"></p>
 
@@ -12,7 +12,7 @@ You answer a few questions and paste links to your work. Names, pictures and des
 
 Choose what you do, and the building speaks your language: “9 dishes, one building” with a “See the recipe” button, or “9 releases” with “Listen”.
 
-[Developer](https://baha.is-a.dev/app-artman/designs/giant/) · [Designer](https://baha.is-a.dev/app-artman/for/designer/giant/) · [Photographer](https://baha.is-a.dev/app-artman/for/photographer/gothic/) · [Architect](https://baha.is-a.dev/app-artman/for/architect/tower/) · [Musician](https://baha.is-a.dev/app-artman/for/musician/casement/) · [Writer](https://baha.is-a.dev/app-artman/for/writer/street/) · [Chef](https://baha.is-a.dev/app-artman/for/chef/giant/) · [Teacher](https://baha.is-a.dev/app-artman/for/teacher/tower/) · [Maker](https://baha.is-a.dev/app-artman/for/maker/brick/) · [Consultant](https://baha.is-a.dev/app-artman/for/consultant/shutters/)
+[Developer](https://baha.is-a.dev/app-artment/designs/giant/) · [Designer](https://baha.is-a.dev/app-artment/for/designer/giant/) · [Photographer](https://baha.is-a.dev/app-artment/for/photographer/gothic/) · [Architect](https://baha.is-a.dev/app-artment/for/architect/tower/) · [Musician](https://baha.is-a.dev/app-artment/for/musician/casement/) · [Writer](https://baha.is-a.dev/app-artment/for/writer/street/) · [Chef](https://baha.is-a.dev/app-artment/for/chef/giant/) · [Teacher](https://baha.is-a.dev/app-artment/for/teacher/tower/) · [Maker](https://baha.is-a.dev/app-artment/for/maker/brick/) · [Consultant](https://baha.is-a.dev/app-artment/for/consultant/shutters/)
 
 A filled file for each is in [`apps/examples`](apps/examples). Do something else? Use `"profession": "other"` and name your work with `"words"`.
 
@@ -44,7 +44,7 @@ npm run design -- gothic
 
 ## Pick a bird, windows and music
 
-Try everything in the [studio](https://baha.is-a.dev/app-artman/). It gives you the command for what you chose, for example:
+Try everything in the [studio](https://baha.is-a.dev/app-artment/). It gives you the command for what you chose, for example:
 
 ```bash
 npm run style -- casement bird=parrot windows=shutters tone=aa2244
@@ -123,7 +123,7 @@ If something in the file is wrong, the build stops and names the setting to fix.
 
 **GitHub Pages:** in your repository, open Settings > Pages, set Source to **GitHub Actions**, and push. The workflow is already here.
 
-**Cloudflare Pages, Netlify or Vercel:** build command `npm run build`, output folder `dist`, and an environment variable `SITE` with your address, such as `https://ada.dev`.
+**Cloudflare Pages, Netlify or Vercel:** build command `npm run build`, output folder `dist`, and an environment variable `SITE` with your address, such as `https://example.com`.
 
 Your share picture, sitemap and search engine data are made from the same file.
 
