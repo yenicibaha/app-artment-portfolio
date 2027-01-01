@@ -126,7 +126,7 @@ try {
     console.log(PROFESSIONS.map((p, i) => `  ${i + 1}. ${p.name}`).join("\n"));
     const said = await ask("What do you do", "1"), job = PROFESSIONS.find((p, i) => p.id === said.toLowerCase() || p.name.toLowerCase() === said.toLowerCase() || String(i + 1) === said); if (!job) throw new Error("That is not in the list. Nothing was changed.");
     const [one, many] = job.en, name = await ask("Your name"); if (!name) throw new Error("A name is needed. Nothing was changed.");
-    const building = await ask("Name of the building", `${name.split(" ")[0]}'s Appartman`), tagline = await ask("One line about you"), email = await ask("Email (visitors copy it with a tap)"), phone = await ask("Phone"), github = (job.id === "developer" ? await ask("GitHub username") : "").replace(/^.*github\.com\/|^@|\/+$/g, "");
+    const building = await ask("Name of the building", `${name.split(" ")[0]}'s Apartment`), tagline = await ask("One line about you"), email = await ask("Email (visitors copy it with a tap)"), phone = await ask("Phone"), github = (job.id === "developer" ? await ask("GitHub username") : "").replace(/^.*github\.com\/|^@|\/+$/g, "");
     const links = [];
     for (let link; (link = await ask("Another link, such as Instagram or LinkedIn (Enter when done)")); ) { if (!/\.\w/.test(link)) { console.log("  That is not a link."); continue; } const url = web(link), host = new URL(url).hostname.replace(/^www\./, "").split(".")[0]; links.push({ label: await ask("  Its label", ({ linkedin: "LinkedIn", x: "X", youtube: "YouTube" })[host] ?? host[0].toUpperCase() + host.slice(1)), url }); }
     const language = await ask("Language of the buttons, en or tr", "en");
