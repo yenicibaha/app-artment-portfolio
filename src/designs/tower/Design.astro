@@ -3,7 +3,6 @@ import Flight from "../../components/Flight.astro";
 import beetle from "../../assets/models/beetle.glb?url";
 import beetleSkin from "../../assets/models/beetle.webp";
 import { apps, site, t } from "../../lib/apps";
-import { stork } from "../../lib/stork";
 import front from "./assets/front.webp";
 import ground from "./assets/ground.webp";
 import left from "./assets/left.webp";
@@ -18,11 +17,11 @@ const flats = shown.map((a, i) => {
 });
 const data = {
   files: { front: front.src, left: left.src, right: right.src, ground: ground.src }, name: site.building.toUpperCase(), sign: [t.count(apps.length), t.one].map((s) => s.toLocaleUpperCase(site.language)),
-  bird: stork, car: { model: beetle, skin: beetleSkin.src, plate: site.plate }, flats: flats.map(({ key, cover, inside }) => ({ key, cover, inside })),
+  car: { model: beetle, skin: beetleSkin.src, plate: site.plate }, flats: flats.map(({ key, cover, inside, color }) => ({ key, cover, inside, color })),
 };
 ---
 
-<Flight flats={flats} data={data} beside beetle night="linear-gradient(#0a1230, #1a1c45 55%, #4a2a45 80%, #14121d)" />
+<Flight design="tower" flats={flats} data={data} beside beetle night="linear-gradient(#0a1230, #1a1c45 55%, #4a2a45 80%, #14121d)" />
 
 <script>
   import { fly } from "../../scripts/fly";

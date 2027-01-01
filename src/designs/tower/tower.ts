@@ -1,8 +1,10 @@
 import {
   BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, Group, InstancedMesh, MathUtils, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Points, PointsMaterial,
-  ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, Vector2, Vector3, Vector4, type Material, type PerspectiveCamera, type Texture,
+  ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, Vector2, Vector3, type Material, type Texture,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { createGlass, DUSK } from "../../scripts/glass";
+import { CLOUDS, TIME, createTraffic } from "../../scripts/night";
 import plan from "./windows.json";
 
 // The building, in metres: five shifted blocks with eleven glass boxes pushed through them, the largest ones at the top. The blocks wear pictures rendered from the full model; the glass is live. 
@@ -34,9 +36,6 @@ export function hero(aspect: number) {
   const wide = aspect > 1.05, d = wide ? 124 : 176;
   return { pos: new Vector3(-0.42 * d, wide ? 11 : 15, 0.9 * d), look: new Vector3(0, 33, -4), shift: new Vector2(wide ? -0.2 : 0, wide ? 0.075 : -0.1) };
 }
-export function aimAt(camera: PerspectiveCamera, look: Vector3, shift: { x: number; y: number }, w: number, h: number) { camera.lookAt(look); camera.setViewOffset(w, h, shift.x * w, shift.y * h, w, h); }
-
-const DUSK = `vec3 dusk(float y){ vec3 c = mix(vec3(.300,.130,.125), vec3(.125,.080,.165), smoothstep(-.01,.13,y)); c = mix(c, vec3(.030,.048,.135), smoothstep(.08,.42,y)); return mix(c, vec3(.008,.017,.060), smoothstep(.35,.95,y)); }`;
 
 function quad(p: number[][], uv: number[][], shade?: string[]) {
   const g = new BufferGeometry(), pick = [0, 1, 2, 0, 2, 3];
@@ -51,13 +50,13 @@ function letters(lines: [string, string][], w: number, h: number) {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   const k = c.getContext("2d")!, size = (h / lines.length) * 0.74; k.font = `700 ${size}px "Helvetica Neue", Helvetica, Arial, sans-serif`; k.textBaseline = "middle";
   lines.forEach(([text, tone], i) => { for (const blur of [size * 0.28, 0]) { k.shadowBlur = blur; k.shadowColor = tone; k.fillStyle = blur ? tone : "#fff"; k.fillText(text, size * 0.3, (h * (i + 0.53)) / lines.length, w - size * 0.6); } });
-  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t;
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 16; return t;
 }
 
-export function createTower(files: TowerFiles, sign: [string, string], name: string, onLoad: () => void) {
+export function createTower(files: TowerFiles, sign: [string, string], name: string, wall = "#ffffff") {
   const loader = new TextureLoader(), root = new Group(), keys = BOXES;
   let waiting = 4;
-  const load = (url: string) => { const t = loader.load(url, () => { waiting--; onLoad(); }, undefined, () => { waiting--; onLoad(); }); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; };
+  const load = (url: string) => { const t = loader.load(url, () => { waiting--; }, undefined, () => { waiting--; }); t.colorSpace = SRGBColorSpace; t.anisotropy = 16; return t; };
   const body = new Group(); root.add(body);
   const put = (g: BufferGeometry, m: Material, to: Group = body) => { const o = new Mesh(g, m); to.add(o); return o; };
   const plain = (o: object) => new MeshBasicMaterial({ toneMapped: false, ...o });
@@ -75,9 +74,9 @@ export function createTower(files: TowerFiles, sign: [string, string], name: str
     dark.push(quad([[x0, y0, b], [x1, y0, b], [x1, y0, z], [x0, y0, z]], SQUARE, ["#0b0c12", "#0b0c12", under, under]));
     dark.push(quad([[x0, y1, z], [x1, y1, z], [x1, y1, b], [x0, y1, b]], SQUARE, ["#2a2f42", "#2a2f42", "#1b2033", "#1b2033"]));
   });
-  put(mergeGeometries(fronts), plain({ map: load(files.front), alphaTest: 0.45 }));
-  put(mergeGeometries(lefts), plain({ map: load(files.left), alphaTest: 0.45 }));
-  put(mergeGeometries(rights), plain({ map: load(files.right), alphaTest: 0.45 }));
+  put(mergeGeometries(fronts), plain({ map: load(files.front), color: wall, alphaTest: 0.45 }));
+  put(mergeGeometries(lefts), plain({ map: load(files.left), color: wall, alphaTest: 0.45 }));
+  put(mergeGeometries(rights), plain({ map: load(files.right), color: wall, alphaTest: 0.45 }));
 
   // ---- the shells of the glass boxes, and the line of light under each
   const leds: BufferGeometry[] = [];
@@ -97,42 +96,10 @@ export function createTower(files: TowerFiles, sign: [string, string], name: str
   }
   put(mergeGeometries(dark), plain({ vertexColors: true })); put(mergeGeometries(leds), plain({ color: "#ffdcae" }));
 
-  // ---- the glass: black panes that clear one after another, a room behind them and the evening sky on them
-  const blank = document.createElement("canvas"); blank.width = blank.height = 4;
-  const none = new CanvasTexture(blank), time = { value: 0 };
+  // ---- the glass, one sheet per box
   const windows = keys.map((key, i) => {
-    const { cx, cy, w, h, z } = box(key), W = w - 2 * LIP, H = h - 2 * LIP;
-    const cell = new Vector4(0, 0, 1, 1);
-    const uniforms = { a: { value: none as Texture }, b: { value: none as Texture }, ra: { value: cell }, rb: { value: cell }, turn: { value: 0 }, open: { value: 0 }, seed: { value: i * 7.3 }, size: { value: new Vector2(W, H) }, time };
-    const glass = put(new PlaneGeometry(W, H).translate(W / 2, H / 2, 0), new ShaderMaterial({
-      uniforms,
-      vertexShader: "varying vec3 p, eye; void main(){ p = position; eye = (inverse(modelMatrix) * vec4(cameraPosition, 1.)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
-      fragmentShader: `uniform sampler2D a, b; uniform vec4 ra, rb; uniform float turn, open, seed, time; uniform vec2 size; varying vec3 p, eye;
-        ${DUSK}
-        float hash(float n){ return fract(sin(n*12.9898)*43758.5453); }
-        vec3 screen(vec2 u, float blur){ u = clamp(u, .004, .996);
-          vec2 dx = dFdx(u), dy = dFdy(u); // slow drift, as in a shop window
-          vec3 A = textureGrad(a, ra.xy + u*ra.zw, dx*ra.zw*blur, dy*ra.zw*blur).rgb, B = textureGrad(b, rb.xy + u*rb.zw, dx*rb.zw*blur, dy*rb.zw*blur).rgb;
-          return mix(A, B, smoothstep(0., .12, turn*1.12 - u.x)); }
-        void main(){
-          vec3 d = normalize(p - eye); float deep = .85;
-          vec2 q = p.xy + d.xy*(deep/max(-d.z, .08)), u = q/size, in_ = clamp(u, 0., 1.);
-          float off = length((u - in_)*size), wall = step(1e-4, off);
-          vec3 room = screen(in_, 1.); room = mix(room*1.04, room*.34 + vec3(.05,.034,.02), wall);
-          float n = max(3., floor(size.x/2.1 + .5)), pw = size.x/n, i = floor(p.x/pw), at = fract(p.x/pw)*pw, joint = min(at, pw - at);
-          float o = smoothstep(0., 1., open*(1. + .85) - (abs(i - (n - 1.)*.5)/n)*1.7);
-          vec3 tilt = normalize(vec3((hash(i + seed) - .5)*.035, (hash(i*3.1 + seed) - .5)*.03, 1.)), r = reflect(d, tilt);
-          float f = .045 + .95*pow(1. - clamp(-d.z, 0., 1.), 5.);
-          vec3 sky = dusk(abs(r.y)); if (r.y < 0.) sky *= .3;
-          float city = step(r.y, .05 + .05*hash(floor(r.x*26.) + 3.)); sky = mix(sky, vec3(.02,.022,.045), city*.8);
-          vec3 black = vec3(.0022,.003,.0052) + room*.012 + sky*(.10 + f*1.1);
-          vec3 c = mix(black, room*(1. - f) + sky*f*.8, o);
-          c = mix(c, vec3(.004,.005,.008), (1. - smoothstep(.018, .018 + fwidth(p.x)*1.2 + .004, joint))*mix(.9, .16, o));
-          gl_FragColor = vec4(c, 1.);
-          #include <colorspace_fragment>
-        }`,
-    }));
-    glass.position.set(cx - W / 2, cy - H / 2, z - 0.1); glass.userData.home = i;
+    const { cx, cy, w, h, z } = box(key), W = w - 2 * LIP, H = h - 2 * LIP, { glass, uniforms } = createGlass(W, H, i);
+    body.add(glass); glass.position.set(cx - W / 2, cy - H / 2, z - 0.1); glass.userData.home = i;
     return { glass, uniforms };
   });
 
@@ -144,9 +111,9 @@ export function createTower(files: TowerFiles, sign: [string, string], name: str
   const world = new Group(); root.add(world);
   const show = { value: 1 }, fades: Material[] = [];
   const sky = put(new SphereGeometry(900, 32, 20), new ShaderMaterial({
-    side: BackSide, depthWrite: false, transparent: true, uniforms: { show },
+    side: BackSide, depthWrite: false, transparent: true, uniforms: { show, time: TIME },
     vertexShader: "varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
-    fragmentShader: `uniform float show; varying vec3 v; ${DUSK} void main(){ gl_FragColor = vec4(dusk(normalize(v).y), show);
+    fragmentShader: `uniform float show; varying vec3 v; ${DUSK} ${CLOUDS} void main(){ vec3 q = normalize(v), m = normalize(vec3(300., 190., -480.)); float a = max(0., dot(q, m)); gl_FragColor = vec4(clouds(dusk(q.y) + vec3(.13,.11,.13)*pow(a, 50.), q, m), show);
       #include <colorspace_fragment>
     }`,
   }), world); sky.renderOrder = -10; sky.frustumCulled = false;
@@ -178,6 +145,7 @@ export function createTower(files: TowerFiles, sign: [string, string], name: str
     const at = Array.from({ length: 9 }, (_, i) => (i - 4) * 28 + 0), z = STREET.z - STREET.half - 0.8, posts = at.map((x) => new BoxGeometry(0.16, 7, 0.16).translate(x, 3.5, z)), arms = at.map((x) => new BoxGeometry(0.12, 0.12, 1.7).translate(x, 7, z + 0.8));
     put(mergeGeometries([...posts, ...arms]), fade({ color: "#15161f" }), world); put(mergeGeometries(at.map((x) => new BoxGeometry(0.34, 0.1, 0.9).translate(x, 6.9, z + 1.2))), fade({ color: "#ffe2b4" }), world);
   }
+  world.add(createTraffic([{ along: "x", at: STREET.z + STREET.half * 0.45, from: -210, to: 210, cars: 9 }, { along: "x", at: STREET.z - STREET.half * 0.45, from: 210, to: -210, cars: 9 }], 0.9));
   const mirror = body.clone(); mirror.scale.y = -1; world.add(mirror);
   const full = { value: 1 };
   const floor = put(new PlaneGeometry(1400, 1400).rotateX(-Math.PI / 2), new ShaderMaterial({
@@ -206,9 +174,5 @@ export function createTower(files: TowerFiles, sign: [string, string], name: str
   return {
     root, sky, windows, body,
     get ready() { return waiting <= 0; },
-    /** 0: only the building and its forecourt. 1: the whole evening. */
-    evening(v: number) { show.value = full.value = v; world.visible = v > 0; for (const m of fades) m.opacity = m.userData.full * v; },
-    /** Sharp pictures for a window: its cover and a look inside the app. */
-    pictures(i: number, cover: Texture, inside: Texture) { const u = windows[i].uniforms; u.a.value = cover; u.b.value = inside; },
   };
 }

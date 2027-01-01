@@ -1,4 +1,4 @@
-import { cpSync, createReadStream, existsSync, readFileSync } from "node:fs";
+import { copyFileSync, createReadStream, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
@@ -8,25 +8,28 @@ const config = JSON.parse(readFileSync(new URL("./apps/apps.json", import.meta.u
 const design = config.design ?? "tower", file = (id) => fileURLToPath(new URL(`./src/designs/${id}/Design.astro`, import.meta.url));
 if (!DESIGNS.some((d) => d.id === design)) throw new Error(`apps/apps.json: there is no design called "${design}". Pick one of: ${DESIGNS.map((d) => d.id).join(", ")}.`);
 
-/** Only your design ends up on your site. With "gallery": true, /designs/ shows all of them. */
+const tracks = JSON.parse(readFileSync(new URL("./music/tracks.json", import.meta.url), "utf8")), folder = new URL("./music/", import.meta.url);
+/** The songs a visitor can hear: yours, or all of them in the demo. */
+const songs = gallery ? tracks.map((k) => k.file) : config.music === false ? [] : [(config.music === true || config.music === undefined ? tracks[0] : tracks.find((k) => k.id === config.music))?.file ?? config.music];
+for (const k of songs) if (!existsSync(new URL(encodeURIComponent(k), folder))) throw new Error(`apps/apps.json: there is no song called "${k}" in the music folder. Pick one of: ${tracks.map((t) => t.id).join(", ")}, or put your own file there.`);
+
+/** Only your design ends up on your site. With "gallery": true the front page is the studio, and /designs/ has all of them. */
 const building = {
   name: "app-artman",
   hooks: {
     "astro:config:setup"({ injectRoute, updateConfig }) {
-      updateConfig({ vite: { resolve: { alias: { "#design": file(design) } } } });
-      if (!gallery) return;
-      injectRoute({ pattern: "/designs/", entrypoint: fileURLToPath(new URL("./src/components/Gallery.astro", import.meta.url)) });
-      for (const { id } of DESIGNS) injectRoute({ pattern: `/designs/${id}/`, entrypoint: file(id) });
+      const studio = fileURLToPath(new URL("./src/components/Studio.astro", import.meta.url));
+      updateConfig({ vite: { resolve: { alias: { "#design": gallery ? studio : file(design) } } } });
+      if (gallery) for (const { id } of DESIGNS) injectRoute({ pattern: `/designs/${id}/`, entrypoint: file(id) });
     },
-    // The pictures of the giant building are only published when it is used.
     "astro:server:setup"({ server }) {
       server.middlewares.use((req, res, next) => {
-        const hit = /\/film\/((?:wide|tall)\/s?\d+\.webp)$/.exec((req.url ?? "").split("?")[0]), path = hit && fileURLToPath(new URL(`./src/designs/giant/film/${hit[1]}`, import.meta.url));
-        if (!path || !existsSync(path)) return next();
-        res.setHeader("Content-Type", "image/webp"); createReadStream(path).pipe(res);
+        const name = /\/music\/([^/?]+)$/.exec((req.url ?? "").split("?")[0])?.[1];
+        if (!name || !songs.includes(decodeURIComponent(name))) return next();
+        res.setHeader("Content-Type", name.endsWith(".mp3") ? "audio/mpeg" : "audio/mp4"); createReadStream(new URL(name, folder)).pipe(res);
       });
     },
-    "astro:build:done"({ dir }) { if (gallery || design === "giant") cpSync(new URL("./src/designs/giant/film/", import.meta.url), new URL("film/", dir), { recursive: true }); },
+    "astro:build:done"({ dir }) { if (songs.length) mkdirSync(new URL("music/", dir), { recursive: true }); for (const k of songs) copyFileSync(new URL(encodeURIComponent(k), folder), new URL(`music/${encodeURIComponent(k)}`, dir)); },
   },
 };
 
@@ -34,5 +37,6 @@ const building = {
 export default defineConfig({
   site: process.env.SITE || "https://example.com",
   base: process.env.BASE || "/",
+  ...(gallery && { redirects: { "/designs": `${(process.env.BASE || "").replace(/\/$/, "")}/` } }),
   integrations: [building, sitemap({ filter: (page) => !page.includes("/designs/") })],
 });

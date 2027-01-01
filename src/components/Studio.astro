@@ -1,0 +1,156 @@
+---
+// The front page of the demo: what this is, every choice with a live preview, and the command that applies it. Your own site does not have it: it needs "gallery": true.
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import Layout from "../layouts/Layout.astro";
+import { at, tracks } from "../lib/apps";
+import { BIRDS, DESIGNS, WINDOWS } from "../lib/designs.mjs";
+const shots = import.meta.glob<{ default: ImageMetadata }>("../../docs/designs/*.jpg", { eager: true }), REPO = "https://github.com/yenicibaha/app-artman";
+---
+
+<Layout title="app-artman – a link in bio for people who ship apps" text="A free template that gives every app you made a flat in your own 3D building. Pick the building, the bird, the windows and the music.">
+  <main>
+    <header>
+      <h1>app-artman</h1>
+      <p class="lead">A link in bio for people who ship apps. Every app gets a flat in your building, and a bird flies up to show them one by one.</p>
+      <p class="acts"><a class="use" href={`${REPO}#quick-start`}>Use it on GitHub</a><a href="#about">How it works</a></p>
+    </header>
+
+    <div class="studio">
+      <div class="stage"><iframe title="Preview" data-base={at("/designs/")}></iframe><a class="full" target="_blank" rel="noopener">Open full screen</a></div>
+      <form>
+        <fieldset class="buildings"><legend>Building</legend>
+          {DESIGNS.map((d, i) => { const shot = shots[`../../docs/designs/${d.id}.jpg`]?.default; return (
+            <label title={d.text}><input type="radio" name="design" value={d.id} checked={i === 0} data-bird={d.bird} data-windows={d.windows} data-wall={d.wall ? "" : undefined} />{shot && <Image src={shot} alt="" widths={[110, 220]} sizes="90px" loading="eager" />}<span>{d.name}</span></label>
+          ); })}
+        </fieldset>
+        <fieldset data-needs="bird"><legend>Bird</legend>
+          <div class="chips">{BIRDS.map(([id, name]) => <label><input type="radio" name="bird" value={id} /><span>{name}</span></label>)}</div>
+          <div class="colors"><label><input type="color" name="body" value="#ffffff" />Body</label><label class="small-bird"><input type="color" name="wings" value="#2f4aa3" />Wings</label><label class="small-bird"><input type="color" name="beak" value="#ffb323" />Beak</label></div>
+        </fieldset>
+        <fieldset data-needs="windows"><legend>Windows</legend>
+          <div class="chips">{WINDOWS.map(([id, name]) => <label><input type="radio" name="windows" value={id} /><span>{name}</span></label>)}</div>
+          <div class="colors"><label><input type="color" name="tone" value="#2f7257" />Colour</label></div>
+        </fieldset>
+        <fieldset data-needs="wall"><legend>Wall</legend><div class="colors"><label><input type="color" name="wall" value="#ffffff" />Colour</label></div></fieldset>
+        <fieldset data-needs="bird" class="songs"><legend>Music</legend>
+          <div class="chips">
+            {tracks.map((k) => <label><input type="radio" name="music" value={k.id} /><span>{k.name}</span></label>)}
+            <label><input type="radio" name="music" value="own" /><span>My own song</span></label>
+            <label><input type="radio" name="music" value="off" /><span>No music button</span></label>
+          </div>
+          <input class="hidden" type="file" accept="audio/*" tabindex="-1" aria-label="Your song" />
+          <p class="note" hidden>It plays in the preview only and is not uploaded. In your copy, add it with <code>npm run music -- your-song.mp3</code></p>
+        </fieldset>
+        <p class="note none" hidden>This building has no bird and no windows to change.</p>
+        <div class="apply"><p>Run this in your copy:</p><div><code></code><button type="button">Copy</button></div></div>
+        <button type="reset">Start over</button>
+      </form>
+    </div>
+
+    <section id="about">
+      <h2>How it works</h2>
+      <ol>
+        <li><strong>Get your copy.</strong> Press “Use this template” on GitHub and run <code>npm install</code>.</li>
+        <li><strong>Answer a few questions.</strong> <code>npm run setup</code> asks for your name and the links to your apps. It fills in names, icons and descriptions from the App Store, GitHub or your website.</li>
+        <li><strong>Put it online.</strong> GitHub Pages, Cloudflare, Netlify and Vercel all work.</li>
+      </ol>
+      <p>It is free and open source, and made for phones first. Visitors without 3D get a plain list of your apps. Settings, pictures and hosting are explained on GitHub.</p>
+      <p class="acts"><a class="use" href={REPO}>Read more on GitHub</a></p>
+    </section>
+  </main>
+</Layout>
+
+<script>
+  const form = document.querySelector("form")!, frame = document.querySelector("iframe")!, full = document.querySelector<HTMLAnchorElement>(".full")!, code = document.querySelector(".apply code")!, copy = document.querySelector<HTMLButtonElement>(".apply button")!;
+  const upload = document.querySelector<HTMLInputElement>('input[type="file"]')!, touched = new Set<string>(), COLORS = ["body", "wings", "beak", "tone", "wall"];
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement & RadioNodeList, value = (name: string) => field(name).value;
+  let song: File | undefined, timer = 0;
+
+  function settle() { // what this building has, and what it comes with
+    const d = form.querySelector<HTMLInputElement>('input[name="design"]:checked')!;
+    form.querySelectorAll<HTMLFieldSetElement>("[data-needs]").forEach((f) => { f.hidden = d.dataset[f.dataset.needs!] === undefined; });
+    form.querySelector<HTMLElement>(".none")!.hidden = d.dataset.windows !== undefined;
+    for (const k of ["bird", "windows"]) if (!touched.has(k) && d.dataset[k]) field(k).value = d.dataset[k]!;
+    if (!value("music")) field("music").value = form.querySelector<HTMLInputElement>('input[name="music"]')!.value;
+    form.querySelectorAll<HTMLElement>(".small-bird").forEach((o) => { o.hidden = value("bird") === "stork"; });
+    form.querySelector<HTMLElement>(".songs .note")!.hidden = value("music") !== "own";
+    return d;
+  }
+  function show(wait = 0) {
+    const d = settle(), q = new URLSearchParams(), own = { bird: d.dataset.bird, windows: d.dataset.windows } as Record<string, string | undefined>;
+    for (const k of ["bird", "windows"]) if (own[k] && value(k) !== own[k]) q.set(k, value(k));
+    for (const k of COLORS) if (touched.has(k) && !field(k).closest("fieldset")!.hidden && !field(k).closest("label")!.hidden) q.set(k, value(k));
+    if (own.bird && touched.has("music") && value("music") !== "own") q.set("music", value("music"));
+    const words = [d.value, ...[...q].map(([k, v]) => `${k}=${v.replace("#", "")}`)]; code.textContent = `npm run style -- ${words.join(" ")}`;
+    const page = `${frame.dataset.base}${d.value}/`, query = q.toString(); full.href = page + (query && `?${query}`);
+    clearTimeout(timer); timer = window.setTimeout(() => { q.set("embed", "1"); if (touched.size) q.set("at", "1"); frame.contentWindow!.location.replace(`${page}?${q}`); }, wait);
+  }
+  form.addEventListener("change", (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t === upload) { song = t.files?.[0]; if (song) frame.contentWindow!.postMessage({ type: "song", file: song }, location.origin); return; }
+    if (t.name === "design") { show(); return; }
+    touched.add(t.name);
+    if (t.name === "music" && t.value === "own") { settle(); upload.click(); return; }
+    show();
+  });
+  form.addEventListener("input", (e) => { const t = e.target as HTMLInputElement; if (t.type === "color") { touched.add(t.name); show(300); } });
+  form.addEventListener("reset", () => { touched.clear(); song = undefined; setTimeout(show); });
+  frame.addEventListener("load", () => { if (song && value("music") === "own") frame.contentWindow!.postMessage({ type: "song", file: song }, location.origin); });
+  copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(code.textContent!); copy.textContent = "Copied"; } catch { getSelection()!.selectAllChildren(code); } setTimeout(() => (copy.textContent = "Copy"), 1800); });
+  show();
+</script>
+
+<style>
+  main { max-width: 1240px; margin: 0 auto; padding: 36px 20px 72px; }
+  h1 { font-size: clamp(44px, 9vw, 88px); line-height: 0.95; letter-spacing: -0.02em; margin-bottom: 14px; }
+  h2 { font-size: 34px; line-height: 1.1; margin-bottom: 14px; }
+  .lead { max-width: 33em; font-size: 20px; line-height: 1.4; }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 18px 0 32px; }
+  .use { padding: 12px 18px; border-radius: 11px; background: var(--accent); color: #23130a; font-weight: 700; text-decoration: none; }
+  .use:hover { background: #ffe8c4; }
+  .studio { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .stage { position: sticky; top: 16px; }
+  iframe { display: block; width: 100%; height: min(780px, calc(100vh - 76px)); border: 1px solid var(--line); border-radius: 22px; background: #05071a; }
+  .full { display: inline-block; padding: 10px 2px; font-size: 15px; }
+  form { display: grid; gap: 26px; }
+  fieldset { min-width: 0; padding: 0; border: 0; }
+  legend { padding: 0; margin-bottom: 10px; font-size: 20px; font-weight: 700; }
+  [hidden] { display: none !important; }
+  input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .buildings { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px 10px; }
+  @media (min-width: 1000px) { .buildings { grid-template-columns: repeat(9, minmax(0, 1fr)); } .buildings legend { grid-column: 1 / -1; } }
+  .buildings label { position: relative; cursor: pointer; font-size: 14px; line-height: 1.2; }
+  .buildings img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; margin-bottom: 6px; border-radius: 10px; outline: 2px solid transparent; outline-offset: 2px; }
+  .buildings input:checked + img { outline-color: var(--accent); }
+  .buildings input:focus-visible + img { outline-color: #fff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { position: relative; cursor: pointer; }
+  .chips span { display: block; padding: 9px 14px; border: 1px solid #4a4a4a; border-radius: 10px; font-size: 16px; line-height: 1.25; }
+  .chips label:hover span { border-color: #999; }
+  .chips input:checked + span { background: var(--accent); border-color: var(--accent); color: #23130a; font-weight: 700; }
+  .chips input:focus-visible + span { outline: 2px solid #fff; outline-offset: 2px; }
+  .colors { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; }
+  .chips:first-child + .colors:empty { display: none; }
+  .colors label { display: flex; align-items: center; gap: 9px; cursor: pointer; font-size: 16px; }
+  input[type="color"] { width: 44px; height: 36px; padding: 2px; border: 1px solid #4a4a4a; border-radius: 9px; background: none; cursor: pointer; }
+  .note { margin-top: 10px; font-size: 15px; color: var(--muted); }
+  code { font: 500 0.92em/1.5 ui-monospace, Menlo, monospace; color: #ffe2b8; overflow-wrap: anywhere; }
+  .apply p { margin-bottom: 8px; font-weight: 700; }
+  .apply div { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; border: 1px solid #4a4a4a; border-radius: 12px; }
+  .apply code { flex: 1; min-width: 0; }
+  button { padding: 9px 16px; border: 0; border-radius: 9px; background: var(--accent); color: #23130a; font-weight: 700; cursor: pointer; }
+  button[type="reset"] { justify-self: start; padding: 4px 0; background: none; color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+  #about { margin-top: 64px; max-width: 46em; }
+  #about ol { display: grid; gap: 12px; margin-bottom: 18px; padding-left: 1.3em; list-style: decimal; }
+  #about .acts { margin-bottom: 0; }
+  @media (max-width: 760px) {
+    main { padding: 26px 16px 56px; }
+    .studio { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .stage { top: 0; z-index: 2; margin: 0 -16px; padding: 0 16px; background: #000; }
+    iframe { height: 46vh; height: 46svh; border-radius: 0 0 16px 16px; }
+    .buildings { display: flex; overflow-x: auto; margin: 0 -16px; padding: 3px 16px 6px; }
+    .buildings legend { padding: 0; }
+    .buildings label { flex: 0 0 78px; }
+  }
+</style>

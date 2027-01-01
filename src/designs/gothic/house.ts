@@ -79,7 +79,7 @@ export function sign(name: string) {
   if ("letterSpacing" in k) k.letterSpacing = "10px";
   k.shadowColor = "#ffcf8a"; k.fillStyle = "#fff1d8";
   for (const blur of [26, 10, 0]) { k.shadowBlur = blur; k.fillText(name, 592, 68, 1130); }
-  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return t;
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 16; return t;
 }
 
 /** A square one unit wide with round corners, for app icons. */

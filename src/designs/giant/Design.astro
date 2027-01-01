@@ -1,17 +1,23 @@
 ---
 import Flight from "../../components/Flight.astro";
-import { apps, at, t } from "../../lib/apps";
-import { stork } from "../../lib/stork";
-import frames from "./frames.json";
+import beetle from "../../assets/models/beetle.glb?url";
+import beetleSkin from "../../assets/models/beetle.webp";
+import { apps, site, t } from "../../lib/apps";
+import day from "./assets/day.webp";
+import night from "./assets/night.webp";
+import rooms from "./assets/rooms.webp";
 import screens from "./screens.json";
 
 // Twelve screens. With fewer apps some of them stay dark, spread over the whole height.
 const shown = apps.slice(0, screens.length).toReversed(), step = screens.length / shown.length;
 const flats = shown.map((a, i) => { const screen = Math.round(screens.length - (shown.length - 1 - i) * step) - 1; return { ...a, screen, address: `${t.floor} ${Math.round(screens[screen].y / 4.6)}` }; });
-const data = { film: at("/film"), frames, bird: stork, flats: flats.map(({ screen, cover, inside }) => ({ screen, cover, inside })) };
+const data = {
+  files: { day: day.src, night: night.src, rooms: rooms.src }, name: site.building.toLocaleUpperCase(site.language), car: { model: beetle, skin: beetleSkin.src, plate: site.plate },
+  flats: flats.map(({ screen, cover, inside, color }) => ({ screen, cover, inside, color })),
+};
 ---
 
-<Flight flats={flats} data={data} beside beetle night="linear-gradient(#0d1a45, #26305f 45%, #5f466b 72%, #1b1a2b 74%)" />
+<Flight design="giant" flats={flats} data={data} beside beetle night="linear-gradient(#0d1a45, #26305f 45%, #5f466b 72%, #1b1a2b 74%)" />
 
 <script>
   import { fly } from "../../scripts/fly";

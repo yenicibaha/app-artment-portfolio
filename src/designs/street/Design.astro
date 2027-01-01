@@ -5,17 +5,17 @@ import { apps, site, t } from "../../lib/apps";
 import { flatsFor, street } from "../../lib/street";
 
 const textures: Record<string, string> = {};
-for (const [path, file] of Object.entries(import.meta.glob<{ default: ImageMetadata }>("./assets/*.webp", { eager: true }))) textures[path.split("/").pop()!.replace(".webp", "")] = file.default.src;
+for (const [path, file] of Object.entries(import.meta.glob<{ default: ImageMetadata }>("../street/assets/*.webp", { eager: true }))) textures[path.split("/").pop()!.replace(".webp", "")] = file.default.src;
 // The first app lives at the top, and the bird starts at the bottom.
 const shown = apps.slice(0, 24), homes = flatsFor(shown.length);
 const flats = shown.toReversed().map((a, i) => ({ ...a, building: homes[i][0], floor: homes[i][1], address: `${t.house} ${homes[i][0] + 1}, ${t.floor.toLowerCase()} ${homes[i][1] + 1}` }));
-const data = { street, textures, flats: flats.map(({ building, floor, icon }) => ({ building, floor, icon })) };
+const data = { street, textures, flats: flats.map(({ building, floor, icon, color }) => ({ building, floor, icon, color, cover: "", inside: "" })) };
 ---
 
-<Flight flats={flats} data={data} bird="bird" />
+<Flight design="street" flats={flats} data={data} />
 
 <script>
   import { fly } from "../../scripts/fly";
-  import { createCity } from "./city";
+  import { createCity } from "../casement/city";
   fly(createCity);
 </script>

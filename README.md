@@ -1,10 +1,10 @@
 <h1 align="center">app-artman</h1>
 
-<p align="center"><b>A link in bio for people who ship apps.</b><br>Every app gets a flat in your building. Scroll, and a stork flies up to the windows and lights them one by one. Made for phones.</p>
+<p align="center"><b>A link in bio for people who ship apps.</b><br>Every app gets a flat in your building. Scroll, and a bird flies up to the windows and shows them one by one. Made for phones.</p>
 
-<p align="center"><a href="https://yenicibaha.github.io/app-artman/designs/"><b>See all nine buildings</b></a> · <a href="https://github.com/new?template_name=app-artman&template_owner=yenicibaha"><b>Use this template</b></a> · <a href="#make-it-yours">Make it yours</a></p>
+<p align="center"><a href="https://baha.is-a.dev/app-artman/"><b>Try it in the studio</b></a> · <a href="https://github.com/new?template_name=app-artman&template_owner=yenicibaha"><b>Use this template</b></a> · <a href="#make-it-yours">Make it yours</a></p>
 
-<p align="center"><img src="docs/demo.gif" width="720" alt="Three phones. A stork flies up a skyscraper, a stack of glass boxes and a gothic canal house, and the windows show apps"></p>
+<p align="center"><img src="docs/demo.gif" width="720" alt="Three phones. Birds fly past a skyscraper, a brick street and a gothic canal house, and the windows show apps"></p>
 
 You answer a few questions and paste links to your apps. Names, icons and descriptions are filled in for you.
 
@@ -32,6 +32,31 @@ Moving takes one command, and only the building you picked is sent to visitors:
 
 ```bash
 npm run design -- gothic
+```
+
+## Pick a bird, windows and music
+
+Try everything in the [studio](https://baha.is-a.dev/app-artman/). It gives you the command for what you chose, for example:
+
+```bash
+npm run style -- casement bird=parrot windows=shutters tone=aa2244
+```
+
+| Word | Choices |
+|---|---|
+| `bird` | `stork`, `swallow`, `robin`, `parrot`, `owl`, `gull` |
+| `body`, `wings`, `beak` | Colours of the bird, such as `e8602a`. The stork has `body` only |
+| `windows` | `glass`, `leaded`, `shutters`, `screens`, `blinds`, `curtains` |
+| `tone` | Colour of the windows |
+| `wall` | Colour of the walls |
+| `music` | A track from [`music/tracks.json`](music/tracks.json), or `off` for no music button |
+
+The first five buildings have a bird. One per floor and Green shutters have windows to choose, without a bird or music. Line drawing and Plain list have neither.
+
+**Your own song:** use an `.mp3` or `.m4a` that you have the right to publish.
+
+```bash
+npm run music -- ~/Music/my-song.mp3
 ```
 
 If you have more apps than windows, the rest are linked at the end of the page.
@@ -72,9 +97,12 @@ Everything is saved in [`apps/apps.json`](apps/apps.json), and you can edit it b
 | `"email"` | Visitors copy it with a tap |
 | `"github"`, `"links"` | Your bells at the door |
 | `"language"` | `en` or `tr`. Add yours in `src/lib/labels.ts` |
-| `"music"` | `false` removes the button. To change the track, replace the file in `src/assets/music/` |
-| `"plate"` | The number plate of the car in front of `tower` |
-| `"gallery"` | `true` adds the page with all buildings, as in the demo |
+| `"bird"` | A name, or `{ "kind": "robin", "body": "#e8602a" }` |
+| `"windows"` | A name, or `{ "kind": "shutters", "color": "#aa2244" }` |
+| `"wall"` | A colour for the walls |
+| `"music"` | A track, the name of your file in `music/`, or `false` for no button |
+| `"plate"` | The number plate of the car in front of `giant` and `tower` |
+| `"gallery"` | `true` turns the site into the studio with all buildings, as in the demo |
 
 If something in the file is wrong, the build stops and names the setting to fix.
 

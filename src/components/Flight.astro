@@ -3,7 +3,7 @@
 import Choose from "./Choose.astro";
 import CopyEmail from "./CopyEmail.astro";
 import Layout from "../layouts/Layout.astro";
-import { apps, contacts, music, site, t, type App } from "../lib/apps";
+import { apps, at, contacts, music, site, styleFor, t, tracks, type App } from "../lib/apps";
 
 interface Props {
   /** The apps that have a window, in the order they are visited, with a line on where they live. */
@@ -11,9 +11,9 @@ interface Props {
   /** What the scene needs to know. */
   data: object;
   /** Beside: text left and building right where the screen is wide. */
-  beside?: boolean; night?: string; bird?: "stork" | "bird"; beetle?: boolean;
+  beside?: boolean; night?: string; beetle?: boolean; design: string;
 }
-const { flats, data, beside = false, night, bird = "stork", beetle = false } = Astro.props;
+const { flats, data, beside = false, night, beetle = false, design } = Astro.props, style = styleFor(design), stork = style.bird.kind === "stork";
 const count = t.count(apps.length);
 ---
 
@@ -22,15 +22,14 @@ const count = t.count(apps.length);
   <canvas class="city" aria-hidden="true"></canvas>
   <div class="bar">
     <Choose />
-    {music && <button type="button" class="music" data-src={music} aria-pressed="false">{t.music}</button>}
+    {music && <button type="button" class="music" data-src={music} data-all={site.gallery ? JSON.stringify(Object.fromEntries(tracks.map((k) => [k.id, at(`/music/${k.file}`)]))) : undefined} aria-pressed="false">{t.music}</button>}
   </div>
-  <button type="button" class="play small" data-go={t.fly} data-stop={t.stop}></button>
   <main class:list={["street", { beside }]}>
     <section class="start">
       <p class="name">{count}, {beside ? t.one : t.street}</p>
       <h1>{site.building}</h1>
       {site.tagline && <p class="lead">{site.tagline}</p>}
-      <button type="button" class="play big">{bird === "stork" ? t.flyStork : t.flyBird}</button>
+      <button type="button" class="play big">{stork && !site.gallery ? t.flyStork : t.flyBird}</button>
       <p class="or">{t.scroll}</p>
     </section>
     <ol>
@@ -62,7 +61,8 @@ const count = t.count(apps.length);
     {flats.map((a, i) => <a href={`#flat-${i + 1}`} aria-label={a.name} title={a.name}><img src={a.icon} alt="" width="32" height="32" /></a>)}
   </nav>
   <p class="toast" role="status" data-text={t.empty}></p>
-  {bird === "stork" && <p class="credit">3D: <a href="https://sketchfab.com/3d-models/none-224ec84e92424611a1ba9178b663be0b">chernyi.r</a>, {beetle && <Fragment><a href="https://sketchfab.com/3d-models/none-f03e5ba5e81b4562958645fe27565f3a">aleksey.matveenko</a>, </Fragment>}<a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>, {t.adapted}</p>}
+  {(stork || beetle || site.gallery) && <p class="credit">3D: {(stork || site.gallery) && <a href="https://sketchfab.com/3d-models/none-224ec84e92424611a1ba9178b663be0b">chernyi.r</a>}{(stork || site.gallery) && beetle && ", "}{beetle && <a href="https://sketchfab.com/3d-models/none-f03e5ba5e81b4562958645fe27565f3a">aleksey.matveenko</a>}, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>, {t.adapted}</p>}
+  <script is:inline type="application/json" id="style-data" set:html={JSON.stringify(style).replace(/</g, "\\u003c")} />
   <script type="application/json" id="city-data" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
 </Layout>
 
@@ -73,7 +73,8 @@ const count = t.count(apps.length);
   .city.ready { opacity: 1; }
   :global(.fly) .city { display: block; }
   .bar { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; justify-content: space-between; }
-  .music { margin-left: auto; padding: 14px 18px; text-decoration: none; text-shadow: 0 1px 6px #000; }
+  .music { margin-left: auto; padding: 14px 16px 14px 8px; white-space: nowrap; text-decoration: none; text-shadow: 0 1px 6px #000; }
+  .music[hidden] { display: none; }
   .music { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
   .music::before { content: "♪"; margin-right: 7px; opacity: 0.55; }
   .music::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border: 1px solid currentColor; border-radius: 50%; vertical-align: 1px; }
@@ -98,11 +99,6 @@ const count = t.count(apps.length);
   .play::before { content: ""; display: inline-block; margin-right: 9px; border: solid transparent; border-width: 7px 0 7px 12px; border-left-color: currentColor; vertical-align: -2px; }
   .play:hover { background: #ffe8c4; }
   .play.big { margin-top: 10px; padding: 15px 24px; border-radius: 12px; }
-  .play.small { position: fixed; z-index: 3; top: 8px; left: 50%; padding: 11px 15px; border-radius: 10px; font-size: 16px; transform: translateX(-50%); opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; }
-  .play.small::after { content: attr(data-go); }
-  :global(.playing) .play.small::after { content: attr(data-stop); }
-  :global(.playing) .play.small::before { width: 12px; height: 13px; border-width: 0 4px; border-color: currentColor; }
-  :global(.playing) .play.small, :global(.away) .play.small { opacity: 1; visibility: visible; }
   :global(html:not(.fly)) .play, :global(html:not(.fly)) .or { display: none; }
   .or { margin-top: 8px; font-size: 16px; }
   .credit { position: fixed; z-index: 3; left: 10px; bottom: calc(4px + env(safe-area-inset-bottom)); margin: 0; font-size: 9px; line-height: 1.3; color: rgb(214 219 240 / 0.62); }
@@ -148,6 +144,11 @@ const count = t.count(apps.length);
     .dock img { width: 32px; height: 32px; }
   }
   @media (prefers-reduced-motion: reduce) { :global(.fly) .city.ready ~ .street .card, .toast, .dock a { transition: none; } }
-  /* Narrow screens: the flight button moves below the bar, clear of the music button. */
-  @media (max-width: 480px) { .or { display: none; } .play.small { top: calc(58px + env(safe-area-inset-top)); } }
+  @media (max-width: 480px) { .or { display: none; } }
+  /* The small preview on the phone version of the demo: the building comes first. */
+  @media (max-height: 520px) {
+    :global(.embed) .dock, :global(.embed) .card p:not(.address), :global(.embed) .card .go, :global(.embed) .start .lead { display: none; }
+    :global(.embed.fly) .card { bottom: 24px; align-items: center; padding: 9px 12px; } :global(.embed) .card img { width: 40px; height: 40px; } :global(.embed) .address { margin: 0; }
+    :global(.embed) h1 { font-size: 32px; } :global(.embed) .start { padding-top: 64px; } :global(.embed.fly) .credit { bottom: 4px; }
+  }
 </style>

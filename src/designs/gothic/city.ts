@@ -5,23 +5,26 @@ import {
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { BASE, FLOOR, W, front, outline, panes, portal, reveals, rounded, sides, sign } from "./house";
-import { createBird, type BirdFiles } from "../../scripts/bird";
+import { createBird } from "../../scripts/bird";
+import { createCover } from "../../scripts/cover";
 import type { Scene as Flyable, Stage } from "../../scripts/fly";
+import { CLOUDS, TIME, createQuay, lights } from "../../scripts/night";
 import { createPace } from "../../scripts/pace";
+import { createPictures } from "../../scripts/picture";
 
 interface Flat { building: number; floor: number; icon: string; color: string }
-interface Options extends Stage { street: number[]; flats: Flat[]; textures: Record<string, string>; bird: BirdFiles; name: string }
+interface Options extends Stage { street: number[]; flats: Flat[]; textures: Record<string, string>; name: string }
 
 const PALETTES = ["coal", "rust", "sand"], PALETTE = [1, 0, 2, 1, 0, 2, 0, 1, 0, 2, 1];
 const VIEW = 2 * Math.tan(MathUtils.degToRad(20)), WATER = -0.7;
 const { lerp, clamp, damp, smootherstep } = MathUtils;
 
-export function createCity({ canvas, street, flats, textures, bird: model, name, still, onEmpty }: Options): Flyable {
+export function createCity({ canvas, street, flats, textures, name, style, still, onEmpty }: Options): Flyable {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   const scene = new Scene(), camera = new PerspectiveCamera(40, 1, 0.1, 1200);
   let loaded = false, shown = false;
   const loader = new TextureLoader(new LoadingManager(() => (loaded = true)));
-  const load = (url: string) => { const t = loader.load(url, (k) => renderer.initTexture(k)); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return t; };
+  const load = (url: string) => { const t = loader.load(url, (k) => renderer.initTexture(k)); t.colorSpace = SRGBColorSpace; t.anisotropy = 16; return t; };
   const basic = (o: object) => new MeshBasicMaterial({ toneMapped: false, ...o });
   const light = (o: object) => basic({ transparent: true, blending: AdditiveBlending, depthWrite: false, ...o });
   const add = (g: BufferGeometry, m: Material, x = 0, y = 0, z = 0) => { const o = new Mesh(g, m); o.position.set(x, y, z); scene.add(o); return o; };
@@ -45,7 +48,7 @@ export function createCity({ canvas, street, flats, textures, bird: model, name,
     const own = lots.map((l, b) => ({ l, b })).filter(({ l }) => l.palette === i);
     const at = (make: (floors: number, open: number[], b: number) => BufferGeometry) => mergeGeometries(own.map(({ l, b }) => make(l.floors, flats.filter((f) => f.building === b).map((f) => f.floor), b).translate(l.x, 0, l.z)));
     const tile = load(textures[`${kind}Tile`]); tile.wrapS = tile.wrapT = MirroredRepeatWrapping;
-    const face = basic({ map: load(textures[kind]), alphaTest: 0.5 }), flank = basic({ map: tile, color: "#7c84a6" });
+    const face = basic({ map: load(textures[kind]), alphaTest: 0.5, color: style.wall ?? "#fff" }), flank = basic({ map: tile, color: new Color("#7c84a6").multiply(new Color(style.wall ?? "#fff")) });
     const f = at((n, open, b) => front(n, open, b)), s = at((n) => sides(n));
     add(f, face); add(s, flank); mirror(f, face, "#5d6688"); mirror(s, flank, "#5d6688");
     return f;
@@ -68,14 +71,18 @@ export function createCity({ canvas, street, flats, textures, bird: model, name,
   const lines = flats.map((f, i) => { const g = rim.clone().translate(homes[i].x, homes[i].y, homes[i].z + 0.03), c = new Color(f.color), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) c.toArray(a, k * 3); return g.setAttribute("color", new BufferAttribute(a, 3)); });
   const rims = mergeGeometries(lines), rimPaint = basic({ vertexColors: true }); add(rims, rimPaint); mirror(rims, rimPaint, "#8890b0");
   add(mergeGeometries(homes.map((v) => reveals(0.5).translate(v.x, v.y, v.z))), basic({ vertexColors: true, side: DoubleSide }));
+  const sharp = createPictures(renderer, flats.map((f) => ({ cover: f.icon, inside: f.icon })), () => 1, (i, a) => { const m = lit[i].logo.material as MeshBasicMaterial; m.map = a.texture; a.texture.repeat.copy(a.fit); a.texture.offset.set((1 - a.fit.x) / 2, (1 - a.fit.y) / 2); m.opacity = 1; m.needsUpdate = true; });
   const lit = homes.map((v, i) => {
     const tone = new Color(flats[i].color), kind = PALETTES[lots[flats[i].building].palette];
     add(new PlaneGeometry(W * 0.98, FLOOR), basic({ map: room, color: tone.clone().lerp(new Color("#fff"), 0.5).multiplyScalar(0.72) }), v.x, v.y + FLOOR / 2, v.z - 0.75);
     const aura = add(square, light({ map: halo, color: tone, opacity: 0 }), v.x, v.y + 1.3, v.z - 0.6);
-    const logo = add(tileShape, basic({ map: load(flats[i].icon), transparent: true, alphaTest: 0.02 }), v.x, v.y + 1.28, v.z - 0.3);
+    const logo = add(tileShape, basic({ transparent: true, opacity: 0, alphaTest: 0.02 }), v.x, v.y + 1.28, v.z - 0.3);
     const glass = add(glassShape, basic({ map: load(textures[kind]), transparent: true, depthWrite: false }), v.x, v.y, v.z + 0.004); glass.renderOrder = 2; glass.userData.home = i;
+    // Anything but black glass hangs behind the wall, so the pointed openings cut it to shape.
+    const cover = style.windows.kind === "glass" && !style.windows.color ? null : createCover(style.windows.kind, W * 0.9, 2.56, { color: style.windows.color, sunk: true, seed: i });
+    if (cover) { cover.root.position.set(v.x, v.y + 1.44, v.z - 0.06); cover.hits.forEach((h) => (h.userData.home = i)); scene.add(cover.root); glass.visible = false; }
     const glow = add(square, light({ map: halo, color: tone }), v.x, v.y + 1.4, v.z + 0.06); glow.scale.set(8, 6, 1); glow.renderOrder = 3;
-    return { glass, logo, aura, glow, open: 0, flipped: false };
+    return { glass, cover, logo, aura, glow, open: 0, flipped: false };
   });
 
   // ---- a lamp for whoever knocks at a dark window
@@ -83,11 +90,11 @@ export function createCity({ canvas, street, flats, textures, bird: model, name,
 
   // ---- night around it
   const sky = add(new SphereGeometry(900, 24, 16), new ShaderMaterial({
-    side: BackSide, depthWrite: false,
+    side: BackSide, depthWrite: false, uniforms: { time: TIME },
     vertexShader: "varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
-    fragmentShader: `varying vec3 v; void main(){ float y = abs(v.y);
+    fragmentShader: `${CLOUDS} varying vec3 v; void main(){ float y = abs(v.y);
       vec3 c = mix(vec3(.105,.075,.17), vec3(.020,.030,.095), smoothstep(-.02,.30,y)); c = mix(c, vec3(.004,.006,.025), smoothstep(.25,.85,y));
-      c += vec3(.16,.055,.07) * exp(-y * 14.); gl_FragColor = vec4(c, 1.);
+      c += vec3(.16,.055,.07) * exp(-y * 14.); gl_FragColor = vec4(clouds(c, normalize(v), normalize(vec3(.28, .42, -.86))), 1.);
       #include <colorspace_fragment>
     }`,
   }));
@@ -102,6 +109,13 @@ export function createCity({ canvas, street, flats, textures, bird: model, name,
     for (let x = -130; x < 130; ) { const w = 5 + random() * 9, h = tall * (0.45 + random() * 0.55); far.push([new Matrix4().makeTranslation(x + w / 2, h / 2, z).multiply(new Matrix4().makeScale(w - 0.4, h, 5)), new Color(tone)]); x += w; }
   const skyline = new InstancedMesh(new BoxGeometry(1, 1, 1), basic({}), far.length);
   far.forEach(([m, c], i) => { skyline.setMatrixAt(i, m); skyline.setColorAt(i, c); }); skyline.computeBoundingSphere(); scene.add(skyline);
+  // ---- lamps and boats along the water, lights in the far houses
+  scene.add(lights(far.map(([m]) => m)));
+  const quay = createQuay({
+    lamps: [...lots.slice(1).map((l, i) => (l.x + lots[i].x) / 2), lots[0].x - W / 2 - 1, lots.at(-1)!.x + W / 2 + 1].sort((a, b) => a - b), edge: 2.25, water: WATER, halo, mirror: true,
+    boats: lots.filter((l, i) => i % 2 === 0 && Math.abs(l.x - lots[flats[0].building].x) > 4).map((l, i) => ({ x: l.x + 1, z: 3.7, tone: ["#6b2f33", "#23505c", "#3c4a34", "#494c6b"][i % 4] })).concat([{ x: -24, z: 7, tone: "#2c3f6e", drift: 0.55 } as { x: number; z: number; tone: string }]),
+  });
+  scene.add(quay.root); if (quay.below) scene.add(quay.below);
   add(new PlaneGeometry(700, 160).rotateX(-Math.PI / 2), basic({ color: "#0b0c1d" }), 0, -0.03, -88);
   add(new PlaneGeometry(400, 12).rotateX(-Math.PI / 2), basic({ color: "#2b2d42" }), 0, 0, -3.4);
   add(new PlaneGeometry(400, -WATER), basic({ color: "#191a2a" }), 0, WATER / 2, 2.6);
@@ -121,7 +135,7 @@ export function createCity({ canvas, street, flats, textures, bird: model, name,
   // ---- the stork
   scene.add(new HemisphereLight("#e8edff", "#cfc4c4", 2.7));
   const sun = new DirectionalLight("#fff3e2", 1.5); sun.position.set(-3, 5, 8); scene.add(sun);
-  const { bird, flap } = createBird(model); scene.add(bird);
+  const { bird, flap } = createBird(style.bird); scene.add(bird);
 
   // ---- flight plan: the door, every lit window, then the whole street
   let width = 0, height = 0, stops: { pos: Vector3; look: Vector3; perch: Vector3; lift: number }[] = [];
@@ -133,13 +147,13 @@ export function createCity({ canvas, street, flats, textures, bird: model, name,
     stops = [{ pos: new Vector3(first.x + 1.4, 1.5, fit(6.2, 8.5)), look: new Vector3(first.x, 3.4, 0), perch: new Vector3(first.x + 1.35, 1.9, 2), lift: 0.09 }];
     homes.forEach((v, i) => {
       const s = i % 2 ? -1 : 1, look = new Vector3(v.x, v.y + 1.4, v.z);
-      stops.push({ look, pos: look.clone().add(new Vector3(s * near * 0.24, near * (i % 3 ? -0.06 : 0.05), near * 0.97)), perch: new Vector3(v.x - s * 1.55, v.y + 2.5, v.z + 1), lift: 0.12 });
+      stops.push({ look, pos: look.clone().add(new Vector3(s * near * 0.24, near * (i % 3 ? -0.06 : 0.05), near * 0.97)), perch: new Vector3(v.x - s * 1.55, v.y + 2.5, v.z + 1.25), lift: 0.12 });
     });
     const pos = new Vector3(0, 19, wide), look = new Vector3(0, 18, 0);
     stops.push({ pos, look, perch: pos.clone().add(new Vector3(Math.min(2.8, 1.35 * aspect), -1.35, -11)), lift: -0.17 });
   }
   function resize() { width = canvas.clientWidth; height = canvas.clientHeight; renderer.setSize(width, height, false); camera.aspect = width / height; plan(); }
-  const pace = createPace(renderer, 1.5, () => renderer.setSize(width, height, false));
+  const pace = createPace(renderer, () => renderer.setSize(width, height, false));
 
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   const eye = new Vector3(), look = new Vector3(), where = new Vector3(), before = new Vector3(), speed = new Vector3(), aim = new Vector3(), step = new Vector3();
@@ -149,11 +163,11 @@ export function createCity({ canvas, street, flats, textures, bird: model, name,
   function frame(ms: number) {
     if (!running) return;
     requestAnimationFrame(frame);
-    pace.tick(ms - lastTick); lastTick = ms;
     // At a window only the wings move: every other picture is enough.
     const calm = shown && Math.abs(cam - target) < 0.004 && Math.abs(wing - target) < 0.004 && lamps.every((l) => l.t > 3.6);
+    pace.tick(ms - lastTick, calm); lastTick = ms;
     odd = !odd; if (calm && odd) return;
-    const dt = Math.min(0.05, (ms - lastTime) / 1000 || 0.016); lastTime = ms; clock += dt;
+    const dt = Math.min(0.05, (ms - lastTime) / 1000 || 0.016); lastTime = ms; clock += dt; if (!still) TIME.value = clock;
     cam = damp(cam, target, 3.4, dt); wing = damp(wing, target, 4.6, dt);
 
     // Stork: leaves early, arrives early, then hovers beside the window.
@@ -183,11 +197,12 @@ export function createCity({ canvas, street, flats, textures, bird: model, name,
     camera.lookAt(look);
     camera.setViewOffset(width, height, 0, height * lerp(c.a.lift, c.b.lift, c.e), width, height);
     sky.position.copy(camera.position);
+    sharp.update(Math.round(target) - 1, cam > last - 1);
 
     lit.forEach((h, i) => {
       h.open = damp(h.open, wing > i + 1 - 0.42 !== h.flipped ? 1 : 0, 3.6, dt);
       const o = h.open, size = 1.18 * lerp(0.72, 1, smootherstep(o, 0.15, 1));
-      (h.glass.material as MeshBasicMaterial).opacity = lerp(0.93, 0, o);
+      h.cover?.set(o); (h.glass.material as MeshBasicMaterial).opacity = lerp(0.93, 0, o);
       h.logo.scale.set(size, size, 1); h.aura.scale.setScalar(3.4);
       (h.aura.material as MeshBasicMaterial).opacity = 0.75 * o; (h.glow.material as MeshBasicMaterial).opacity = 0.2 + 0.05 * o;
     });
@@ -198,6 +213,7 @@ export function createCity({ canvas, street, flats, textures, bird: model, name,
       (l.o.material as MeshBasicMaterial).color.set("#c9833a").multiplyScalar(on * 0.8);
     }
     (canal.material as ShaderMaterial).uniforms.time.value = still ? 0 : clock;
+    quay.update(still ? 0 : clock);
     renderer.render(scene, camera);
     if (loaded && !shown) { shown = true; canvas.classList.add("ready"); }
   }

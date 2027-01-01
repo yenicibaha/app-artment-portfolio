@@ -6,8 +6,8 @@ import "@fontsource/chakra-petch/latin-ext-700.css";
 import "../styles/global.css";
 import { apps, at, contacts, site, summary } from "../lib/apps";
 
-interface Props { title?: string; index?: boolean }
-const home = Astro.url.pathname === at("/"), { title = `${site.building} – ${site.name}`, index = home } = Astro.props;
+interface Props { title?: string; index?: boolean; text?: string }
+const home = Astro.url.pathname === at("/"), { title = `${site.building} – ${site.name}`, index = home, text = summary } = Astro.props;
 const abs = (p: string) => new URL(at(p), Astro.site).toString();
 // Tells search engines whose apps these are.
 const schema = {
@@ -22,19 +22,20 @@ const schema = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
-    <meta name="description" content={summary} />
+    <meta name="description" content={text} />
     <link rel="icon" type="image/svg+xml" href={at("/favicon.svg")} />
     {index ? <link rel="canonical" href={abs("/")} /> : <meta name="robots" content="noindex" />}
     <meta property="og:type" content="profile" />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={summary} />
+    <meta property="og:description" content={text} />
     <meta property="og:url" content={abs("/")} />
     <meta property="og:image" content={abs("/og.png")} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#05071a" />
-    {index && <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, "\\u003c")} />}
+    {index && !site.gallery && <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, "\\u003c")} />}
+    {site.gallery && <script is:inline>if (/[?&]embed/.test(location.search)) document.documentElement.classList.add("embed");</script>}
   </head>
   <body><slot /></body>
 </html>

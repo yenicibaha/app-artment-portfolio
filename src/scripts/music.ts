@@ -1,7 +1,8 @@
-// "When Time Called Me Darling" by HoliznaCC0, CC0 1.0. It streams, and only once somebody wants to hear it.
+// The track streams, and only once somebody wants to hear it.
 const KEY = "music", LOUD = 0.6;
 
-export function createMusic(button: HTMLButtonElement) {
+export function createMusic(button: HTMLButtonElement, choice?: string) {
+  if (choice === "off") button.hidden = true; else if (choice) button.dataset.src = (JSON.parse(button.dataset.all ?? "{}") as Record<string, string>)[choice] ?? button.dataset.src;
   let song: HTMLAudioElement | undefined, on = false, timer = 0;
   const saved = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
   const save = (v: string) => { try { localStorage.setItem(KEY, v); } catch {} };
@@ -23,10 +24,12 @@ export function createMusic(button: HTMLButtonElement) {
   const stop = () => { on = false; show(); if (song) fade(0, 0.05, () => { if (!on) song!.pause(); }); };
   button.addEventListener("click", () => { if (on) { stop(); save("off"); } else { play(); save("on"); } });
   document.addEventListener("visibilitychange", () => { if (on && song) document.hidden ? song.pause() : song.play().catch(() => {}); });
+  // The demo lets visitors hear a file of their own. It stays in their browser.
+  addEventListener("message", (e) => { if (e.origin !== location.origin || e.data?.type !== "song" || !(e.data.file instanceof Blob)) return; song?.pause(); song = undefined; button.hidden = false; button.dataset.src = URL.createObjectURL(e.data.file); play(); });
   return {
     /** Starts with the flight, unless the visitor has switched music off before. Where sound needs a tap, the next one starts it. */
     async begin() {
-      if (on || saved() === "off" || (await play())) return;
+      if (button.hidden || on || saved() === "off" || (await play())) return;
       const first = (e: Event) => { removeEventListener("click", first, true); if (!on && saved() !== "off" && !button.contains(e.target as Node) && !(e.target as Element).closest?.("a")) play(); };
       addEventListener("click", first, true);
     },

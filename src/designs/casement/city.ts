@@ -5,10 +5,15 @@ import {
 } from "three";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import type { Scene as Flyable, Stage } from "../../scripts/fly";
-import { createBird, type BirdFiles } from "../../scripts/bird";
+import { CLOUDS, TIME, createQuay, lights } from "../../scripts/night";
+import { createPace } from "../../scripts/pace";
+import { createPictures } from "../../scripts/picture";
+import { createBird } from "../../scripts/bird";
+import { createCover } from "../../scripts/cover";
 
-interface Flat { building: number; floor: number; cover: string; inside: string }
-interface Options extends Stage { street: number[]; flats: Flat[]; textures: Record<string, string>; bird: BirdFiles }
+/** With an `icon` the room shows that; otherwise the whole window is the app's picture. */
+interface Flat { building: number; floor: number; cover: string; inside: string; icon?: string; color: string }
+interface Options extends Stage { street: number[]; flats: Flat[]; textures: Record<string, string> }
 
 // One unit is 100 pixels of the façade render.
 const W = 4.64, FLOOR = 2.92, BASE = 2.52, WIN_W = 4.08, WIN_H = 1.76, WIN_Y = 1.12, DEPTH = 0.3;
@@ -17,13 +22,13 @@ const PALETTE = [1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 1];
 const VIEW = 2 * Math.tan(MathUtils.degToRad(20));
 const { lerp, clamp, damp, smootherstep } = MathUtils;
 
-export function createCity({ canvas, street, flats, textures, bird: birdFiles, still, onEmpty }: Options): Flyable {
+export function createCity({ canvas, street, flats, textures, style, still, onEmpty }: Options): Flyable {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   const scene = new Scene();
   const camera = new PerspectiveCamera(40, 1, 0.1, 1200);
   let loaded = false, shown = false;
   const loader = new TextureLoader(new LoadingManager(() => (loaded = true)));
-  const load = (url: string) => { const t = loader.load(url); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; };
+  const load = (url: string) => { const t = loader.load(url); t.colorSpace = SRGBColorSpace; t.anisotropy = 16; return t; };
   const basic = (o: object) => new MeshBasicMaterial({ toneMapped: false, ...o });
   let seed = 11;
   const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -38,6 +43,7 @@ export function createCity({ canvas, street, flats, textures, bird: birdFiles, s
   const centre = (lots[0].x + lots.at(-1)!.x) / 2;
   lots.forEach((l) => (l.x -= centre));
   const at = (b: number, f: number) => new Vector3(lots[b].x, BASE + f * FLOOR, lots[b].z);
+  const tint = new Color(style.wall ?? "#fff");
   const homes = flats.map((f) => at(f.building, f.floor));
   const isLit = (b: number, f: number) => flats.some((a) => a.building === b && a.floor === f);
   const dark: { at: Vector3; palette: number; look: number }[] = [];
@@ -83,20 +89,20 @@ export function createCity({ canvas, street, flats, textures, bird: birdFiles, s
   // ---- façades
   PALETTES.forEach((name, i) => {
     const d = dark.filter((f) => f.palette === i), k = homes.filter((_, n) => lots[flats[n].building].palette === i);
-    many(wallShape, basic({ map: load(textures[`${name}Dark`]) }), d.map((f) => shift(f.at, 0, 0, 0)));
-    if (k.length) many(wallShape, basic({ map: load(textures[`${name}Lit`]) }), k.map((v) => shift(v, 0, 0, 0)));
+    many(wallShape, basic({ map: load(textures[`${name}Dark`]), color: tint }), d.map((f) => shift(f.at, 0, 0, 0)));
+    if (k.length) many(wallShape, basic({ map: load(textures[`${name}Lit`]), color: tint }), k.map((v) => shift(v, 0, 0, 0)));
     const roof = load(textures[`${name}Roof`]), tile = load(textures[`${name}Tile`]), door = load(textures[`${name}Door`]);
     tile.wrapS = tile.wrapT = MirroredRepeatWrapping;
     lots.forEach((lot, b) => {
       if (lot.palette !== i) return;
       const sides = new BoxGeometry(W, lot.top + 0.32, 6), suv = sides.attributes.uv;
       for (let n = 0; n < 8; n++) suv.setXY(n, (suv.getX(n) * 6) / 2.32, (suv.getY(n) * lot.top) / 1.92);
-      const brick = basic({ map: tile, color: "#8088a8" }), slab = basic({ color: "#1b1d2b" }), none = basic({ visible: false });
+      const brick = basic({ map: tile, color: new Color("#8088a8").multiply(tint) }), slab = basic({ color: "#1b1d2b" }), none = basic({ visible: false });
       const body = new Mesh(sides, [brick, brick, slab, none, none, slab]);
       body.position.set(lot.x, lot.top / 2, lot.z - 3.001); scene.add(body);
-      const r = add(new PlaneGeometry(4.8, 1.9), basic({ map: roof, transparent: true, alphaTest: 0.25 }), lot.x, lot.top + 0.95, lot.z + 0.01);
+      const r = add(new PlaneGeometry(4.8, 1.9), basic({ map: roof, color: tint, transparent: true, alphaTest: 0.25 }), lot.x, lot.top + 0.95, lot.z + 0.01);
       if (random() > 0.5) r.scale.x = -1, ((r.material as MeshBasicMaterial).side = DoubleSide);
-      add(new PlaneGeometry(W, BASE), basic({ map: b === flats[0].building ? load(textures.redDoorLit) : door }), lot.x, BASE / 2, lot.z);
+      add(new PlaneGeometry(W, BASE), basic({ map: b === flats[0].building ? load(textures.redDoorLit) : door, color: tint }), lot.x, BASE / 2, lot.z);
       add(shaded(1.9, 0.09, 0.6), basic({ color: "#6b6f82", vertexColors: true }), lot.x, BASE - 0.4, lot.z + 0.3);
     });
   });
@@ -117,7 +123,7 @@ export function createCity({ canvas, street, flats, textures, bird: birdFiles, s
     x.fillStyle = g; x.fillRect(0, 0, 512, 220); paint(x);
     x.fillStyle = "rgb(150 175 240 / 0.07)"; x.beginPath(); x.moveTo(60, 0); x.lineTo(170, 0); x.lineTo(70, 220); x.lineTo(-40, 220); x.fill();
     x.fillStyle = "#07080e"; for (const m of [168, 340]) x.fillRect(m, 0, 5, 220);
-    const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t;
+    const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 16; return t;
   };
   const screens = load(textures.screen);
   screens.wrapS = MirroredRepeatWrapping; screens.repeat.x = 2;
@@ -143,66 +149,31 @@ export function createCity({ canvas, street, flats, textures, bird: birdFiles, s
     g.addColorStop(0, "rgb(255 180 95 / 0.8)"); g.addColorStop(0.4, "rgb(255 150 70 / 0.24)"); g.addColorStop(1, "rgb(255 140 60 / 0)");
     x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new CanvasTexture(c);
   })();
-  // Storybook casements: two leaves of leaded glass that swing out over the street.
-  const casement = (() => {
-    const c = document.createElement("canvas"); c.width = 612; c.height = 528;
-    const x = c.getContext("2d")!, tints = ["255 214 140", "255 190 110", "244 150 130", "255 230 180", "170 190 235"];
-    const lancet = (l: number, r: number, top: number, bottom: number) => {
-      const m = (l + r) / 2, spring = top + (r - l) * 0.62;
-      x.beginPath(); x.moveTo(l, bottom); x.lineTo(l, spring); x.quadraticCurveTo(l + 6, top + 34, m, top); x.quadraticCurveTo(r - 6, top + 34, r, spring); x.lineTo(r, bottom); x.closePath();
-    };
-    const wood = x.createLinearGradient(0, 0, 612, 0); wood.addColorStop(0, "#7d5230"); wood.addColorStop(0.5, "#93633b"); wood.addColorStop(1, "#6d4527");
-    x.fillStyle = wood; x.fillRect(0, 0, 612, 528);
-    x.strokeStyle = "rgb(40 20 8 / 0.8)"; x.lineWidth = 6; x.strokeRect(3, 3, 606, 522);
-    x.strokeStyle = "rgb(255 215 160 / 0.35)"; x.lineWidth = 3; x.strokeRect(11, 11, 590, 506);
-    [[34, 290], [322, 578]].forEach(([l, r], n) => {
-      lancet(l, r, 30, 494); x.save(); x.clip(); x.clearRect(0, 0, 612, 528);
-      const w = 51.2, h = 66;
-      for (let j = -1; j < 16; j++) for (let i = -1; i < 7; i++) {
-        const cx = l + i * w + (j % 2 ? w / 2 : 0), cy = 30 + j * (h / 2);
-        x.beginPath(); x.moveTo(cx, cy - h / 2); x.lineTo(cx + w / 2, cy); x.lineTo(cx, cy + h / 2); x.lineTo(cx - w / 2, cy); x.closePath();
-        const tint = (i * 7 + j * 3 + n * 5 + 40) % 11;
-        x.fillStyle = `rgb(${tints[tint < 5 ? tint : 0]} / ${tint < 5 ? 0.4 : 0.2})`; x.fill(); x.strokeStyle = "#2a2018"; x.lineWidth = 4.5; x.stroke();
-      }
-      x.restore(); lancet(l, r, 30, 494); x.strokeStyle = "#3a2210"; x.lineWidth = 9; x.stroke(); x.strokeStyle = "rgb(255 210 150 / 0.4)"; x.lineWidth = 2; x.stroke();
-    });
-    x.fillStyle = "#e2b45c"; x.beginPath(); x.arc(590, 290, 9, 0, 7); x.fill(); // handle
-    const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t;
-  })();
-  const leaf = new PlaneGeometry(WIN_W / 2, WIN_H).translate(WIN_W / 4, 0, 0), leaves = basic({ map: casement, side: DoubleSide, transparent: true, depthWrite: false });
-  const rail = shaded(0.05, WIN_H, 0.07), timber = basic({ color: "#9a6a40", vertexColors: true });
+  const room = flats[0].icon ? basic({ map: load(textures.room) }) : null;
+  const logos: Mesh[] = [];
   const lit = homes.map((v, i) => {
     const screen = add(pane, basic({ color: "#3a2416" }), v.x, v.y + WIN_Y, v.z - DEPTH), second = add(pane, basic({ transparent: true, opacity: 0 }), v.x, v.y + WIN_Y, v.z - DEPTH + 0.01);
-    const [left, right] = [-1, 1].map((s) => {
-      const hinge = new Group(); hinge.position.set(v.x + (s * WIN_W) / 2, v.y + WIN_Y, v.z + 0.03); hinge.scale.x = -s; scene.add(hinge);
-      const glass = new Mesh(leaf, leaves); glass.renderOrder = 2; glass.userData.home = i; hinge.add(glass);
-      for (const x of [0.025, WIN_W / 2 - 0.025]) { const r = new Mesh(rail, timber); r.position.x = x; hinge.add(r); }
-      return { hinge, glass, s };
-    });
+    if (room) { screen.material = room; add(new PlaneGeometry(1.2, 1.2), basic({ color: "#1c0d06", transparent: true, opacity: 0.35 }), v.x + 0.05, v.y + WIN_Y, v.z - DEPTH + 0.03); logos[i] = add(new PlaneGeometry(1.12, 1.12), basic({ color: flats[i].color, transparent: true, alphaTest: 0.02 }), v.x, v.y + WIN_Y + 0.06, v.z - DEPTH + 0.12); }
+    const cover = createCover(style.windows.kind, WIN_W, WIN_H, { color: style.windows.color, seed: i }); cover.root.position.set(v.x, v.y + WIN_Y, v.z + 0.03); cover.hits.forEach((h) => (h.userData.home = i)); scene.add(cover.root);
     const glow = add(new PlaneGeometry(9.5, 6.5), basic({ map: halo, transparent: true, blending: AdditiveBlending, depthWrite: false }), v.x, v.y + WIN_Y, v.z + 0.3);
     screen.userData.home = i;
-    return { left, right, screen, second, glow, open: 0, flipped: false, since: 0 };
+    return { cover, screen, second, glow, open: 0, flipped: false, since: 0 };
   });
 
   // ---- pictures arrive just before their window opens: the cover, then a look inside the app
-  const asked = new Set<number>();
-  const fetchPictures = (i: number) => {
-    if (i < 0 || i >= flats.length || asked.has(i)) return;
-    asked.add(i);
-    const wear = (o: Mesh, url: string) => loader.load(url, (t) => {
-      t.colorSpace = SRGBColorSpace; t.anisotropy = 8; t.repeat.y = (WIN_W / WIN_H) ** -1 * 2.048; t.offset.y = (1 - t.repeat.y) / 2; // the window is wider than the picture
-      const m = o.material as MeshBasicMaterial; m.map = t; m.color.set("#fff"); m.needsUpdate = true;
-    });
-    wear(lit[i].screen, flats[i].cover); wear(lit[i].second, flats[i].inside);
-  };
+  const sharp = createPictures(renderer, flats.map((f) => (room ? { cover: f.icon!, inside: f.icon! } : f)), () => (room ? 1 : WIN_W / WIN_H), (i, a, b) => {
+    for (const [o, { texture, fit }] of room ? ([[logos[i], a]] as const) : ([[lit[i].screen, a], [lit[i].second, b]] as const)) {
+      const m = o.material as MeshBasicMaterial; texture.repeat.copy(fit); texture.offset.set((1 - fit.x) / 2, (1 - fit.y) / 2); m.map = texture; m.color.set("#fff"); m.needsUpdate = true;
+    }
+  });
 
   // ---- night around it
   const sky = add(new SphereGeometry(900, 24, 16), new ShaderMaterial({
-    side: BackSide, depthWrite: false,
+    side: BackSide, depthWrite: false, uniforms: { time: TIME },
     vertexShader: "varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
-    fragmentShader: `varying vec3 v; void main(){
+    fragmentShader: `${CLOUDS} varying vec3 v; void main(){
       vec3 c = mix(vec3(.105,.075,.17), vec3(.020,.030,.095), smoothstep(-.02,.30,v.y)); c = mix(c, vec3(.004,.006,.025), smoothstep(.25,.85,v.y));
-      c += vec3(.16,.055,.07) * exp(-abs(v.y) * 14.); gl_FragColor = vec4(c, 1.);
+      c += vec3(.16,.055,.07) * exp(-abs(v.y) * 14.); gl_FragColor = vec4(clouds(c, normalize(v), normalize(vec3(.28, .42, -.86))), 1.);
       #include <colorspace_fragment>
     }`,
   }));
@@ -217,6 +188,13 @@ export function createCity({ canvas, street, flats, textures, bird: birdFiles, s
     for (let x = -130; x < 130; ) { const w = 5 + random() * 9, h = tall * (0.45 + random() * 0.55); far.push([new Matrix4().makeTranslation(x + w / 2, h / 2, z).multiply(new Matrix4().makeScale(w - 0.4, h, 5)), new Color(tone)]); x += w; }
   const skyline = many(new BoxGeometry(1, 1, 1), basic({}), far.map((f) => f[0]));
   far.forEach((f, i) => skyline.setColorAt(i, f[1]));
+  // ---- lamps and boats along the water, lights in the far houses
+  scene.add(lights(far.map(([m]) => m)));
+  const quay = createQuay({
+    lamps: [...lots.slice(1).map((l, i) => (l.x + lots[i].x) / 2), lots[0].x - W / 2 - 1, lots.at(-1)!.x + W / 2 + 1].sort((a, b) => a - b), edge: 2.25, water: -0.7, halo, mirror: false,
+    boats: lots.filter((l, i) => i % 2 === 0 && Math.abs(l.x - lots[flats[0].building].x) > 4).map((l, i) => ({ x: l.x + 1, z: 3.7, tone: ["#6b2f33", "#23505c", "#3c4a34", "#494c6b"][i % 4] })).concat([{ x: -24, z: 7, tone: "#2c3f6e", drift: 0.55 } as { x: number; z: number; tone: string }]),
+  });
+  scene.add(quay.root); if (quay.below) scene.add(quay.below);
   add(new PlaneGeometry(700, 160).rotateX(-Math.PI / 2), basic({ color: "#0b0c1d" }), 0, -0.03, -88);
   add(shaded(400, 0.7, 12), basic({ color: "#2b2d42", vertexColors: true }), 0, -0.35, -3.4);
   add(new PlaneGeometry(9, 3.4).rotateX(-Math.PI / 2), basic({ map: halo, transparent: true, opacity: 0.6, blending: AdditiveBlending, depthWrite: false }), lots[flats[0].building].x, 0.01, 1);
@@ -237,9 +215,9 @@ export function createCity({ canvas, street, flats, textures, bird: birdFiles, s
   water.rotation.x = -Math.PI / 2; water.position.set(0, -0.7, 252.6); scene.add(water);
 
   // ---- the stork
-  scene.add(new HemisphereLight("#cfd8ff", "#ffb46b", 2.2));
+  scene.add(new HemisphereLight("#e8edff", "#d8c6b8", 2.5));
   const sun = new DirectionalLight("#ffe3bd", 2.4); sun.position.set(-3, 5, 8); scene.add(sun);
-  const { bird, flap } = createBird(birdFiles); scene.add(bird);
+  const { bird, flap } = createBird(style.bird); scene.add(bird);
 
   // ---- flight plan: the door, every lit window, then the whole street
   let width = 0, height = 0, stops: { pos: Vector3; look: Vector3; perch: Vector3; lift: number }[] = [];
@@ -248,30 +226,35 @@ export function createCity({ canvas, street, flats, textures, bird: birdFiles, s
     const aspect = width / height, fit = (w: number, h: number) => Math.max(w / (aspect * VIEW), h / VIEW);
     const near = fit(5, 6.6), wide = fit(lots.at(-1)!.x - lots[0].x + 9, 72);
     moon.position.x = moonlight.position.x = 0.31 * VIEW * aspect * (wide + 150);
-    stops = [{ pos: new Vector3(first.x + 1.4, 1.5, fit(6.2, 8.5)), look: new Vector3(first.x, 3.4, 0), perch: new Vector3(first.x + 1.05, 1.3, 1.5), lift: 0.09 }];
+    stops = [{ pos: new Vector3(first.x + 1.4, 1.5, fit(6.2, 8.5)), look: new Vector3(first.x, 3.4, 0), perch: new Vector3(first.x + 1.05, 1.5, 1.9), lift: 0.09 }];
     homes.forEach((v, i) => {
       const s = i % 2 ? -1 : 1, look = new Vector3(v.x, v.y + WIN_Y, v.z);
-      stops.push({ look, pos: look.clone().add(new Vector3(s * near * 0.27, near * (i % 3 ? -0.07 : 0.06), near * 0.96)), perch: new Vector3(v.x - s * 1.62, v.y + WIN_Y + WIN_H / 2 + 0.62, v.z + 0.3), lift: 0.13 });
+      stops.push({ look, pos: look.clone().add(new Vector3(s * near * 0.27, near * (i % 3 ? -0.07 : 0.06), near * 0.96)), perch: new Vector3(v.x - s * 1.62, v.y + WIN_Y + WIN_H / 2 + 0.5, v.z + 1.15), lift: 0.13 });
     });
     const pos = new Vector3(0, 17, wide), look = new Vector3(0, 16, 0);
     stops.push({ pos, look, perch: pos.clone().add(new Vector3(Math.min(2.8, 1.35 * aspect), -1.35, -11)), lift: -0.12 });
   }
   function resize() {
     width = canvas.clientWidth; height = canvas.clientHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, width < 700 ? 1.75 : 2)); renderer.setSize(width, height, false);
+    renderer.setSize(width, height, false);
     const res = Math.min(1400, Math.round(Math.max(width, height) * 1.1)); water.getRenderTarget().setSize(res, res);
     camera.aspect = width / height; plan();
   }
 
+  const pace = createPace(renderer, () => renderer.setSize(width, height, false));
+
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   const eye = new Vector3(), look = new Vector3(), where = new Vector3(), before = new Vector3(), speed = new Vector3(), aim = new Vector3();
-  let target = 0, cam = 0, wing = 0, flight = 0, clock = 0, lastTime = 0, running = true;
+  let target = 0, cam = 0, wing = 0, flight = 0, clock = 0, lastTime = 0, lastTick = 0, odd = false, running = true;
   const between = (u: number, from: number, to: number) => { const i = Math.min(last - 1, Math.floor(u)); return { a: stops[i], b: stops[i + 1], e: smootherstep(u - i, from, to) }; };
 
   function frame(ms: number) {
     if (!running) return;
     requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (ms - lastTime) / 1000 || 0.016); lastTime = ms; clock += dt;
+    // At a window only the wings move: every other picture is enough.
+    const calm = shown && Math.abs(cam - target) < 0.004 && Math.abs(wing - target) < 0.004 && !knocks.size;
+    pace.tick(ms - lastTick, calm); lastTick = ms; odd = !odd; if (calm && odd) return;
+    const dt = Math.min(0.05, (ms - lastTime) / 1000 || 0.016); lastTime = ms; clock += dt; if (!still) TIME.value = clock;
     cam = damp(cam, target, 3.4, dt); wing = damp(wing, target, 4.6, dt);
 
     // Stork: leaves early, lands early.
@@ -305,13 +288,13 @@ export function createCity({ canvas, street, flats, textures, bird: birdFiles, s
     camera.setViewOffset(width, height, 0, height * lerp(c.a.lift, c.b.lift, c.e), width, height);
     sky.position.copy(camera.position);
 
-    const near = Math.round(target) - 1; fetchPictures(near); fetchPictures(near + 1); if (cam > last - 1) flats.forEach((_, i) => fetchPictures(i));
+    const near = Math.round(target) - 1; sharp.update(near, cam > last - 1);
     lit.forEach((h, i) => {
       const want = (wing > i + 1 - 0.42) !== h.flipped ? 1 : 0;
       h.open = damp(h.open, want, 4.2, dt);
-      for (const { hinge, s } of [h.left, h.right]) hinge.rotation.y = s * 2.12 * h.open;
+      h.cover.set(h.open);
       if (i !== near) h.since = 0; else if (h.open > 0.9 && !still) h.since += dt;
-      const front = h.screen.material as MeshBasicMaterial; if (front.map) front.color.setScalar(0.2 + 0.8 * h.open); // behind closed leaves the room is dark
+      const front = h.screen.material as MeshBasicMaterial; if (front.map && !room) front.color.setScalar(0.2 + 0.8 * h.open); // behind closed leaves the room is dark
       const over = h.second.material as MeshBasicMaterial; over.opacity = damp(over.opacity, over.map && h.since % 6 > 2.6 ? 1 : 0, 6, dt); h.second.visible = over.opacity > 0.01;
       (h.glow.material as MeshBasicMaterial).opacity = 0.17 * Math.max(0, 1 - 1.1 * h.open);
     });
@@ -322,6 +305,7 @@ export function createCity({ canvas, street, flats, textures, bird: birdFiles, s
       if (k.t > 3.6) knocks.delete(key);
     }
     (water.material as ShaderMaterial).uniforms.time.value = still ? 0 : clock;
+    quay.update(still ? 0 : clock);
     renderer.render(scene, camera);
     if (loaded && !shown) { shown = true; canvas.classList.add("ready"); }
   }
@@ -335,11 +319,11 @@ export function createCity({ canvas, street, flats, textures, bird: birdFiles, s
     point(x: number, y: number) { if (!still) { mouse.x = (x / width) * 2 - 1; mouse.y = (y / height) * 2 - 1; } },
     knock(x: number, y: number) {
       ray.setFromCamera(spot.set((x / width) * 2 - 1, 1 - (y / height) * 2), camera);
-      const hit = ray.intersectObjects([...empties, ...lit.flatMap((h) => [h.left.glass, h.right.glass, h.screen])], false)[0];
+      const hit = ray.intersectObjects([...empties, ...lit.flatMap((h) => [...h.cover.hits, h.screen])], false)[0];
       if (!hit) return;
       const home = hit.object.userData.home as number | undefined;
       if (home !== undefined) { lit[home].flipped = !lit[home].flipped; return; }
-      const mesh = empties.indexOf(hit.object as InstancedMesh);
+      const mesh = empties.indexOf(hit.object as (typeof empties)[number]);
       knocks.set(`${mesh}-${hit.instanceId}`, { mesh, id: hit.instanceId!, t: 0 }); onEmpty();
     },
     start() { resize(); const p0 = stops[0].perch; before.copy(p0); requestAnimationFrame(frame); },

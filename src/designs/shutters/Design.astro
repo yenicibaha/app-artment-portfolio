@@ -4,7 +4,8 @@ import Bells from "../../components/Bells.astro";
 import Choose from "../../components/Choose.astro";
 import CopyEmail from "../../components/CopyEmail.astro";
 import Layout from "../../layouts/Layout.astro";
-import { apps, site, t } from "../../lib/apps";
+import { apps, site, styleFor, t } from "../../lib/apps";
+import "../../styles/covers.css";
 import building from "./assets/building.webp";
 import shutter from "./assets/shutter.webp";
 
@@ -47,9 +48,12 @@ const houses = Array.from({ length: Math.ceil(apps.length / 12) }, (_, h) => app
       <Bells most={3} rest />
     </main>
   </div>
+  <script is:inline type="application/json" id="style-data" set:html={JSON.stringify(styleFor("shutters")).replace(/</g, "\\u003c")} />
 </Layout>
 
 <script>
+  import { dress } from "../../scripts/style";
+  dress("shutters");
   const all = [...document.querySelectorAll<HTMLButtonElement>("button.shutters")];
   const set = (b: HTMLButtonElement, open: boolean) => b.setAttribute("aria-expanded", String(open));
   const isOpen = (b: HTMLButtonElement) => b.getAttribute("aria-expanded") === "true";

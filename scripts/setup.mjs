@@ -1,11 +1,14 @@
 // npm run setup              asks a few questions and writes apps/apps.json
 // npm run add -- <link>      adds one app
 // npm run design -- <name>   moves everybody to another building
+// npm run style -- <name> bird=robin body=e8602a windows=shutters tone=2f7257 wall=ffffff music=off
+// npm run music -- <file>    plays a song of your own
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { basename } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { DESIGNS } from "../src/lib/designs.mjs";
+import { BIRDS, DESIGNS, WINDOWS } from "../src/lib/designs.mjs";
 
 const FILE = new URL("../apps/apps.json", import.meta.url), BACKUP = new URL("../apps/apps.backup.json", import.meta.url), IMAGES = new URL("../apps/images/", import.meta.url);
 const [command, ...rest] = process.argv.slice(2);
@@ -74,6 +77,26 @@ async function newApp(link) {
 }
 const list = () => DESIGNS.map((d, i) => `  ${i + 1}. ${d.name} [${d.id}] ${d.text}`).join("\n");
 const pick = (word) => DESIGNS.find((d, i) => d.id === word.toLowerCase() || String(i + 1) === word || d.name.toLowerCase() === word.toLowerCase());
+const MUSIC = new URL("../music/", import.meta.url), songs = async () => JSON.parse(await readFile(new URL("tracks.json", MUSIC), "utf8"));
+/** Copies a song next to the others and returns its file name. */
+async function ownSong(path) {
+  const file = basename(path).toLowerCase().replace(/[^a-z\d.]+/g, "-").replace(/^-|-(?=\.\w+$)/g, ""); if (!/\.(mp3|m4a)$/.test(file)) throw new Error("The song has to be an .mp3 or .m4a file");
+  await copyFile(path, new URL(file, MUSIC)).catch(() => { throw new Error(`There is no file at ${path}`); }); return file;
+}
+/** Applies words such as bird=robin to the settings. */
+async function dress(data, words) {
+  const known = { bird: BIRDS, windows: WINDOWS, music: [...(await songs()).map((k) => [k.id]), ["off"]] }, place = { body: "bird", wings: "bird", beak: "bird", tone: "windows" };
+  for (const word of words) {
+    const [key, given = ""] = word.split("="), value = given.replace(/^#/, "");
+    if (known[key]) {
+      if (!known[key].some(([id]) => id === value)) throw new Error(`${key}: pick one of ${known[key].map(([id]) => id).join(", ")}`);
+      if (key === "music") data.music = value === "off" ? false : value; else data[key] = value;
+    } else if (key === "wall" || place[key]) {
+      if (!/^[\da-f]{6}$/i.test(value)) throw new Error(`${key}: write the colour like ff8800`);
+      if (key === "wall") data.wall = `#${value}`; else { const p = place[key], old = data[p]; data[p] = { ...(typeof old === "string" ? { kind: old } : old), [key === "tone" ? "color" : key]: `#${value}` }; }
+    } else throw new Error(`I do not know "${key}". Use bird, body, wings, beak, windows, tone, wall or music.`);
+  }
+}
 const room = (data) => { const d = pick(data.design); if (d && data.apps.length > d.most) console.log(`${d.name} has ${d.most} windows. The other ${data.apps.length - d.most} apps are only named at the end of the page.`); };
 
 try {
@@ -81,6 +104,14 @@ try {
     const d = pick(rest.join(" "));
     if (!d) { console.log(`Pick one: npm run design -- ${DESIGNS[1].id}\n\n${list()}`); process.exit(rest.length ? 1 : 0); }
     const data = await load(); data.design = d.id; await save(data); console.log(`Moved to ${d.name}.`); room(data);
+  } else if (command === "style") {
+    const data = await load(), d = rest[0] && !rest[0].includes("=") && pick(rest[0]); if (rest[0] && !rest[0].includes("=") && !d) throw new Error(`There is no building called "${rest[0]}".\n\n${list()}`);
+    if (!rest.length) throw new Error("Try the choices in the studio first: https://baha.is-a.dev/app-artman/");
+    if (d) { data.design = d.id; delete data.bird; delete data.windows; delete data.wall; }
+    await dress(data, rest.slice(d ? 1 : 0)); await save(data); console.log("Done. See it with: npm run dev"); room(data);
+  } else if (command === "music") {
+    if (!rest[0]) { console.log(`npm run music -- path/to/your-song.mp3\nOr pick one: npm run style -- music=<name>\n\n${(await songs()).map((k) => `  ${k.id}  ${k.name}, ${k.by}`).join("\n")}\n  off  no music button`); process.exit(0); }
+    const data = await load(); data.music = await ownSong(rest.join(" ")); await save(data); console.log(`Your building now plays ${data.music}. Use only music you have the right to publish.`);
   } else if (command === "add") {
     const link = rest[0] ?? await ask("Link to the app"); if (!link) throw new Error("Usage: npm run add -- https://your-app.com");
     const data = await load(); data.apps.push(await newApp(link)); await save(data); room(data);
@@ -94,11 +125,19 @@ try {
     for (let link; (link = await ask("Another link, such as LinkedIn or X (Enter when done)")); ) { const url = web(link), host = new URL(url).hostname.replace(/^www\./, "").split(".")[0]; links.push({ label: await ask("  Its label", ({ linkedin: "LinkedIn", x: "X", youtube: "YouTube" })[host] ?? host[0].toUpperCase() + host.slice(1)), url }); }
     const language = await ask("Language of the buttons, en or tr", "en");
     console.log(`\n${list()}`);
-    const design = pick(await ask("Which building", "1")) ?? DESIGNS[0], apps = [];
+    const design = pick(await ask("Which building", "1")) ?? DESIGNS[0], apps = [], look = {};
+    const choose = async (question, among, own) => { const v = await ask(`${question}: ${among.map(([id]) => id).join(", ")}`, own), hit = among.find(([id]) => id === v.toLowerCase()); return hit && hit[0] !== own ? hit[0] : undefined; };
+    if (design.bird) look.bird = await choose("Which bird", BIRDS, design.bird);
+    if (design.windows) look.windows = await choose("What hangs in the windows", WINDOWS, design.windows);
+    look.music = old.music ?? true;
+    if (design.bird) {
+      const all = await songs(), v = await ask(`Music: ${all.map((k) => k.id).join(", ")}, off, or the path to your own .mp3`, all[0].id);
+      try { look.music = v === "off" ? false : all.some((k) => k.id === v) ? v : await ownSong(v); } catch (e) { console.log(`  ${e.message}. Keeping ${all[0].name}.`); look.music = all[0].id; }
+    }
     console.log("\nNow your apps, the most important one first. Paste an App Store, Google Play, GitHub or website link.");
     for (let link; (link = await ask("Link to an app (Enter when done)")); ) { try { apps.push(await newApp(link)); } catch (e) { console.log(`  That is not a link (${e.message}).`); } }
     if (!apps.length) throw new Error("A building needs at least one app. Nothing was changed.");
-    const data = { ...tidy({ name, building, tagline, email, github }), links, language, design: design.id, music: old.music ?? true, plate: { text: name.split(" ")[0].toUpperCase().slice(0, 9) }, apps };
+    const data = { ...tidy({ name, building, tagline, email, github }), links, language, design: design.id, ...Object.fromEntries(Object.entries(look).filter(([, v]) => v !== undefined)), plate: { text: name.split(" ")[0].toUpperCase().slice(0, 9) }, apps };
     await save(data); room(data);
     console.log(`\n${building} is ready with ${apps.length} ${apps.length === 1 ? "app" : "apps"}. See it with: npm run dev`);
   }

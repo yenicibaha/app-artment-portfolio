@@ -2,7 +2,6 @@
 import type { ImageMetadata } from "astro";
 import Flight from "../../components/Flight.astro";
 import { apps, site, t } from "../../lib/apps";
-import { stork } from "../../lib/stork";
 import { flatsFor, street } from "../../lib/street";
 
 const textures: Record<string, string> = {};
@@ -10,10 +9,10 @@ for (const [path, file] of Object.entries(import.meta.glob<{ default: ImageMetad
 // The first app lives at the top, and the bird starts at the bottom.
 const shown = apps.slice(0, 24), homes = flatsFor(shown.length);
 const flats = shown.toReversed().map((a, i) => ({ ...a, building: homes[i][0], floor: homes[i][1], address: `${t.house} ${homes[i][0] + 1}, ${t.floor.toLowerCase()} ${homes[i][1] + 1}` }));
-const data = { street, textures, bird: stork, flats: flats.map(({ building, floor, cover, inside }) => ({ building, floor, cover, inside })) };
+const data = { street, textures, flats: flats.map(({ building, floor, cover, inside, color }) => ({ building, floor, cover, inside, color })) };
 ---
 
-<Flight flats={flats} data={data} />
+<Flight design="casement" flats={flats} data={data} />
 
 <script>
   import { fly } from "../../scripts/fly";
