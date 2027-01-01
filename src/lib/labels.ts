@@ -3,7 +3,7 @@ import { PROFESSIONS } from "./professions.mjs";
 /** Every word of the interface that is not in apps.json. Add a language by copying a block; `"language"` in apps.json picks it. */
 const en = {
   window: "window", floor: "Floor", house: "Building", glass: "m² of glass",
-  open: "open", close: "close", music: "Music", fly: "Fly", stop: "Stop", flyStork: "Fly the stork", flyBird: "Fly the bird", scroll: "or scroll",
+  open: "open", close: "close", music: "Music", swipe: "Swipe the screen slowly", scroll: "Scroll slowly",
   loading: "Loading", empty: "This flat is empty. Try the lit ones.", toLet: "TO LET", emptyFlat: "Empty flat", idea: "Got an idea? Write", ring: "Ring the bell", all: "Open or close every window",
   hintShutters: "Tap the shutters. The door works them all.", hintScreens: "Tap a screen to slide it. The front door works them all.",
   email: "Email", copyEmail: "Copy my email", copied: "Email copied", adapted: "adapted", notFound: "Page not found", home: "Go to the home page", more: "and more",
@@ -11,7 +11,7 @@ const en = {
 };
 const tr: typeof en = {
   window: "penceresi", floor: "Kat", house: "Bina", glass: "m² cam",
-  open: "aç", close: "kapat", music: "Müzik", fly: "Uçur", stop: "Durdur", flyStork: "Leyleği uçur", flyBird: "Kuşu uçur", scroll: "ya da kaydır",
+  open: "aç", close: "kapat", music: "Müzik", swipe: "Ekranı yavaşça kaydır", scroll: "Sayfayı yavaşça kaydır",
   loading: "Yükleniyor", empty: "Bu daire boş. Işığı yananlara uğra.", toLet: "KİRALIK", emptyFlat: "Boş daire", idea: "Fikrin mi var? Yaz", ring: "Zile bas", all: "Bütün pencereleri aç veya kapat",
   hintShutters: "Pencerelere dokun. Kapı hepsini açıp kapatır.", hintScreens: "Panjura dokun, pencere açılıp kapansın. Kapı hepsini birden çalıştırır.",
   email: "E-posta", copyEmail: "E-postamı kopyala", copied: "E-posta kopyalandı", adapted: "uyarlandı", notFound: "Sayfa bulunamadı", home: "Ana sayfaya git", more: "ve diğerleri",
